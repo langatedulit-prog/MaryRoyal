@@ -688,8 +688,17 @@ a:hover { color: var(--color-brand-hover); }
   border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-brand-text);
 }
 .v2-password__toggle:hover { background: var(--color-brand-soft); }
+.v2-password__icon--visible { display: none; }
+.v2-password__toggle[aria-pressed="true"] .v2-password__icon--hidden { display: none; }
+.v2-password__toggle[aria-pressed="true"] .v2-password__icon--visible { display: inline-grid; }
+
 .v2-code { letter-spacing: 0.35em; font-variant-numeric: tabular-nums; text-align: center; font-size: var(--text-lg); word-break: break-all; }
 code { word-break: break-word; }
+
+/* Form check */
+.v2-form-check { display: flex; align-items: flex-start; gap: var(--space-2); }
+.v2-form-check__input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--color-brand); flex: none; }
+.v2-form-check__label { cursor: pointer; }
 .v2-auth__alt { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; font-size: var(--text-sm); }
 @media (min-width: 900px) {
   .v2-auth { grid-template-columns: minmax(360px, 44%) 1fr; }
