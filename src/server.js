@@ -16,6 +16,9 @@ const {
 } = require('./db/connection');
 const { getUserShellState } = require('./lib/notifications');
 const { verifyRequestOrigin } = require('./middleware/csrf');
+const { frontendVersionMiddleware } = require('./lib/frontend-config');
+const { FrontendLoader } = require('./lib/frontend-loader');
+const { buildV2Navigation } = require('./lib/v2-navigation');
 const { logAudit } = require('./middleware/auth');
 const { getCurrentSchoolYear } = require('./lib/school-year');
 const { gradeLabel } = require('./lib/grade-label');
@@ -135,8 +138,25 @@ app.use(compression());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(express.json({ limit: '10mb' }));
+// Frontend rebuild: resolves v1 (legacy) or v2 (rebuilt) per request.
+app.use(frontendVersionMiddleware);
 
 // Static files (mounted at both /static and root for complete compatibility)
+// Frontend rebuild: v2 assets are not content-hashed, so they get a short
+// cache window instead of the legacy 1-year immutable policy.
+app.use('/static/v2', express.static(path.join(PUBLIC_DIR, 'v2'), {
+  maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0,
+  etag: true,
+  index: false
+}));
+// Service worker served from the origin root so its default scope ('/')
+// covers the whole app (shell caching + offline notice only).
+app.get('/sw.js', (req, res) => {
+  res.set('Content-Type', 'application/javascript; charset=utf-8');
+  res.set('Service-Worker-Allowed', '/');
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(PUBLIC_DIR, 'v2', 'sw.js'));
+});
 app.use('/static', express.static(PUBLIC_DIR, {
   maxAge: '1y',
   immutable: true
@@ -389,6 +409,15 @@ const env = nunjucks.configure(path.join(__dirname, 'views'), {
   noCache: process.env.NODE_ENV !== 'production'
 });
 
+// Frontend rebuild: version-aware loader (v1 = src/views only, v2 = src/views-v2
+// first with legacy fallback). Navigation model shared by the v2 shell.
+env.loaders = [new FrontendLoader({
+  legacyDir: path.join(__dirname, 'views'),
+  v2Dir: path.join(__dirname, 'views-v2'),
+  noCache: process.env.NODE_ENV !== 'production'
+})];
+env.addGlobal('v2nav', buildV2Navigation);
+
 // Template filters
 const { renderIcon } = require('./lib/icons');
 env.addGlobal('icon', renderIcon);
@@ -600,6 +629,11 @@ app.use('/support', supportRoutes);
 app.use('/academic-calendar', academicCalendarRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/global-search', globalSearchRoutes);
+
+// Frontend rebuild dev-only design system pages (never mounted in production)
+if (process.env.NODE_ENV !== 'production') {
+  app.use('/v2/dev', require('./routes/v2-dev'));
+}
 
 // 404 handler
 app.use((req, res) => {
