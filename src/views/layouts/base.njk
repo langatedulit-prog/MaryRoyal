@@ -2,23 +2,84 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0C3478">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2563EB">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="apple-touch-icon" href="/static/img/icon-192.png">
   <script>
-    document.documentElement.dataset.theme = 'light';
-    document.documentElement.dataset.themePreference = 'forced';
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('mrs-theme'); } catch (_) {}
+      var preferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = saved || preferred;
+      document.documentElement.dataset.themePreference = saved ? 'user' : 'system';
+    })();
   </script>
   <title>{% block title %}{{ schoolName }}{% endblock %}</title>
   <link rel="icon" type="image/png" href="/static/img/favicon.png">
   <link rel="stylesheet" href="/static/css/style.min.css?v=7-{{ assetVersion }}">
   <link rel="stylesheet" href="/static/css/learning.min.css?v={{ assetVersion }}">
+  <link rel="stylesheet" href="/static/css/mobile-tokens.min.css?v={{ assetVersion }}">
+  <link rel="stylesheet" href="/static/css/mobile-shell.min.css?v={{ assetVersion }}">
+  <link rel="stylesheet" href="/static/css/mobile-components.min.css?v={{ assetVersion }}">
+  <link rel="stylesheet" href="/static/css/shared-shell.min.css?v={{ assetVersion }}">
+  <link rel="stylesheet" href="/static/css/shared-components.min.css?v={{ assetVersion }}">
+  <link rel="stylesheet" href="/static/css/workspace.min.css?v=2-{{ assetVersion }}">
   {% block head %}{% endblock %}
 </head>
 {% set isAuthChallenge = currentPath in ['/verify-2fa', '/setup-2fa', '/reset-2fa', '/accounts/change-password', '/privacy/accept'] %}
-<body class="{% block bodyClass %}{% if isAuthChallenge %}auth auth-challenge{% endif %}{% endblock %}"{% if user and user.totp_verified and not user.must_change_password %} data-live-notifications{% endif %}>
+<body class="{% block bodyClass %}{% if isAuthChallenge %}auth auth-challenge{% endif %}{% endblock %}" data-current-path="{{ currentPath or '' }}" data-mobile-title="{{ title or '' }}"{% if user and user.totp_verified and not user.must_change_password %} data-live-notifications{% endif %}>
   <a class="sr-only" href="#main">Skip to main content</a>
 
   {% if user and not isAuthChallenge %}
+  {% include "partials/mobile-app-bar.njk" %}
+  {% include "partials/mobile-bottom-nav.njk" %}
+  {% include "partials/mobile-more-sheet.njk" %}
+  <header class="shared-desktop-topbar" aria-label="School workspace bar">
+    <div class="shared-desktop-topbar__title">
+      <strong>{{ title or schoolName }}</strong>
+      <span>{{ user.role | replace('_', ' ') | title }} workspace</span>
+    </div>
+    <div class="shared-desktop-topbar__search" data-global-search>
+      <button type="button" class="topbar-search-toggle" aria-label="Search the school system" aria-expanded="false" aria-controls="shared-global-search-panel" data-global-search-toggle>
+        {{ icon('search', 'b-icon', 19) }}<span class="topbar-search-label">Search</span>
+      </button>
+      <div class="global-search-panel" id="shared-global-search-panel" hidden>
+        <label class="sr-only" for="shared-global-search-input">Search the school system</label>
+        <input id="shared-global-search-input" type="search" class="form-control" placeholder="Search learners, staff, classes and more" autocomplete="off" maxlength="80" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="shared-global-search-results" aria-describedby="shared-global-search-status" aria-busy="false" data-global-search-input>
+        <ul class="global-search-results" id="shared-global-search-results" role="listbox" aria-label="Search suggestions" hidden data-global-search-results></ul>
+        <p class="global-search-status" id="shared-global-search-status" role="status" aria-live="polite" data-global-search-status></p>
+      </div>
+    </div>
+    <div class="shared-desktop-topbar__user">
+      <div class="shared-desktop-topbar__avatar">{{ (user.full_name or 'U').split(' ')[0][0] }}{{ (user.full_name or '').split(' ')[1][0] if (user.full_name or '').split(' ')[1] else '' }}</div>
+      <span class="shared-desktop-topbar__user-name">{{ user.full_name }}</span>
+    </div>
+    <details class="shared-desktop-topbar__menu">
+      <summary aria-label="Open user menu">{{ icon('menu', 'b-icon', 20) }}</summary>
+      <div class="shared-desktop-topbar__menu-panel">
+        <a href="/accounts/change-password">{{ icon('settings', 'b-icon', 18) }} Settings</a>
+        <button type="button" data-shared-theme-toggle>{{ icon('moon', 'b-icon', 18) }} Toggle theme</button>
+        <form method="POST" action="/logout" data-confirm-signout>
+          <button type="submit">{{ icon('logout', 'b-icon', 18) }} Sign out</button>
+        </form>
+      </div>
+    </details>
+  </header>
+  <aside class="shared-desktop-sidebar" aria-label="Main navigation">
+    <a href="/dashboard" class="shared-desktop-sidebar__brand" aria-label="{{ schoolName }} dashboard">
+      <img src="/static/img/logo-sm.png" alt="" width="36" height="36">
+      <span class="shared-desktop-sidebar__brand-copy"><strong>{{ schoolAbbreviation }}</strong><span>{{ user.role | replace('_',' ') | title }} workspace</span></span>
+    </a>
+    <button type="button" class="shared-desktop-sidebar__collapse" data-shared-sidebar-collapse aria-label="Collapse sidebar" aria-expanded="true">{{ icon('menu', 'b-icon', 20) }}</button>
+    <div class="shared-desktop-sidebar__scroll" data-nav-scroll-area="shared-sidebar" data-nav-scroll-user="{{ user.id }}">
+      {% include "partials/nav.njk" %}
+    </div>
+    <div class="shared-desktop-sidebar__foot">{{ schoolName }} · {{ user.role | replace('_',' ') | title }}</div>
+  </aside>
   <header class="topbar">
     <a href="/dashboard" class="topbar-brand" aria-label="{{ schoolName }} home">
       <img src="/static/img/logo-sm.png" alt="" class="topbar-crest" width="34" height="34">
@@ -155,6 +216,8 @@
 
   <script src="/static/js/app.min.js?v={{ assetVersion }}" defer></script>
   <script src="/static/js/global-search.min.js?v={{ assetVersion }}" defer></script>
+  <script src="/static/js/mobile-app.min.js?v={{ assetVersion }}" defer></script>
+  <script src="/static/js/shared-shell.min.js?v={{ assetVersion }}" defer></script>
   {% if user %}
   <script>
     (function () {

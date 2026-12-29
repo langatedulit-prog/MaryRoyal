@@ -371,32 +371,29 @@
 <!-- Finance Reports Section -->
 <div class="grid grid-2" style="margin-bottom: 24px;">
   <!-- Summary by Payment Method -->
-  <div class="card">
+  <div class="card finance-payment-method-card">
     <div class="card-title">Collections by Payment Method</div>
-    <div class="table-responsive">
-      <table>
-        <thead>
-          <tr>
-            <th>Payment Method</th>
-            <th>Transactions</th>
-            <th>Total Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for m in methodsSummary %}
-          <tr>
-            <td><span class="badge badge-info">{{ m.method | capitalize }}</span></td>
-            <td>{{ m.count }}</td>
-            <td style="font-weight: 700; color: var(--royal-blue);">{{ m.total_amount | currency }}</td>
-          </tr>
-          {% else %}
-          <tr>
-            <td colspan="3" style="text-align: center; color: var(--text-muted);">No collection records.</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+    <ul class="finance-method-grid">
+      {% for m in methodsSummary %}
+      <li class="finance-method-card">
+        <div class="finance-method-card__name">
+          <span class="badge badge-info">{{ m.method | capitalize }}</span>
+        </div>
+        <div class="finance-method-card__meta">
+          <div class="finance-method-card__metric">
+            <small>Transactions</small>
+            <strong>{{ m.count }}</strong>
+          </div>
+          <div class="finance-method-card__metric">
+            <small>Total collected</small>
+            <strong class="finance-method-card__total">{{ m.total_amount | currency }}</strong>
+          </div>
+        </div>
+      </li>
+      {% else %}
+      <li class="finance-method-empty">No collection records.</li>
+      {% endfor %}
+    </ul>
   </div>
 
   <!-- Monthly Collection Trend -->

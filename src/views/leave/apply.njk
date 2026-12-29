@@ -13,7 +13,7 @@
 
 
 
-<div class="card" style="max-width: 600px;">
+<div class="card leave-form-card" style="max-width: 600px;">
   <form method="POST" action="/leave/apply">
     <div class="form-group" style="margin-bottom: 1.25rem;">
       <label for="leave_type">Leave Type <span style="color: var(--color-danger);">*</span></label>
@@ -46,7 +46,7 @@
       <textarea id="reason" name="reason" class="form-control" rows="4" placeholder="Briefly describe the circumstances or handover arrangements...">{{ formData.reason }}</textarea>
     </div>
 
-    <div style="display: flex; gap: 1rem; align-items: center;">
+    <div class="leave-form-actions" style="display: flex; gap: 1rem; align-items: center;">
       <button type="submit" class="btn btn-primary">Submit Application</button>
       <a href="/leave" class="btn btn-outline">Cancel</a>
     </div>

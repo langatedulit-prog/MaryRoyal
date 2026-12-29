@@ -1,26 +1,21 @@
 {% extends "layouts/base.njk" %}
+{% import "partials/shared-components.njk" as ds %}
 
 {% block title %}Teacher Dashboard - {{ schoolName }}{% endblock %}
 
 {% block content %}
 <div class="dash dash--{{ user.role | replace('_', '-') }}">
-  <header class="dash-head">
-    <div class="dash-head-copy">
-      <p class="dash-eyebrow">{{ 'Senior teacher workspace' if user.role == 'senior_teacher' else 'Teacher workspace' }} &middot; {{ year }}</p>
-      <h1 class="dash-title">Good day, {{ user.full_name }}</h1>
-      <p class="dash-sub">
-        {% if user.role == 'senior_teacher' %}
-        Your teaching day, review queue and whole-school curriculum picture.
-        {% else %}
-        Your classes, registers and learning resources in one place.
-        {% endif %}
-      </p>
-    </div>
-    <div class="dash-actions">
-      <a href="/attendance" class="btn btn-primary">{{ icon('attendance', 'b-icon', 16) }} Take attendance</a>
-      {% if user.role == 'senior_teacher' %}<a href="/classes" class="btn btn-secondary">{{ icon('classes', 'b-icon', 16) }} Classes</a>{% endif %}
-    </div>
-  </header>
+  {{ ds.pageHeader(
+    'Good day, ' + user.full_name,
+    (('Senior teacher workspace' if user.role == 'senior_teacher' else 'Teacher workspace') ~ ' · ' ~ year),
+    ('Your teaching day, review queue and whole-school curriculum picture.' if user.role == 'senior_teacher' else 'Your classes, registers and learning resources in one place.'),
+    '/attendance',
+    'Take attendance',
+    'attendance',
+    ('/classes' if user.role == 'senior_teacher' else ''),
+    ('Classes' if user.role == 'senior_teacher' else ''),
+    ('classes' if user.role == 'senior_teacher' else '')
+  ) }}
 
   <section class="dash-section" aria-labelledby="teacher-tools-title">
     <div class="dash-section-head">

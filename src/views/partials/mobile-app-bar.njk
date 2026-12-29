@@ -1,0 +1,32 @@
+<header class="mobile-app-bar" aria-label="School app bar">
+  <a href="/dashboard" class="mobile-app-bar__brand" aria-label="{{ schoolName }} dashboard">
+    <img src="/static/img/logo-sm.png" alt="" width="30" height="30">
+  </a>
+  <div class="mobile-app-bar__title" data-mobile-page-title>{{ title or 'Mary Royal' }}</div>
+  <button type="button" class="mobile-app-bar__action" data-mobile-search-open aria-label="Search the school system">
+    {{ icon('search', 'b-icon', 20) }}
+  </button>
+  <button type="button" class="mobile-theme-toggle" data-mobile-theme-toggle aria-label="Toggle theme" aria-pressed="false">
+    <span class="mobile-theme-toggle__moon"><svg class="b-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.1A9 9 0 1 1 8.9 3a7 7 0 0 0 12.1 12.1Z" fill="currentColor"/></svg></span>
+    <span class="mobile-theme-toggle__sun"><svg class="b-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+  </button>
+</header>
+<div class="mobile-search-backdrop" data-mobile-search-backdrop></div>
+<section class="mobile-search-sheet" data-mobile-search-sheet aria-hidden="true" aria-label="Search the school system">
+  <div class="mobile-search-sheet__head">
+    <label for="mobile-search-input">Search</label>
+    <button type="button" data-mobile-search-close aria-label="Close search">×</button>
+  </div>
+  <input id="mobile-search-input" type="search" data-mobile-search-input placeholder="Learners, staff, classes, courses…" autocomplete="off">
+  <div class="mobile-search-sheet__status" data-mobile-search-status role="status" aria-live="polite"></div>
+  <ul class="mobile-search-sheet__results" data-mobile-search-results></ul>
+</section>
+<section class="mobile-install-sheet" data-mobile-install-sheet aria-hidden="true" aria-label="Install Mary Royal">
+  <div class="mobile-sheet__handle"></div>
+  <h2>Install Mary Royal</h2>
+  <p>Add the school portal to your home screen for a faster, full-screen app experience.</p>
+  <div class="mobile-install-sheet__actions">
+    <button type="button" class="btn btn-secondary" data-mobile-install-dismiss>Not now</button>
+    <button type="button" class="btn btn-primary" data-mobile-install-prompt>Install app</button>
+  </div>
+</section>

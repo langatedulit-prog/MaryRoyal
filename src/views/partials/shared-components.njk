@@ -1,0 +1,53 @@
+{% macro pageHeader(title, eyebrow='', subtitle='', actionHref='', actionLabel='', actionIcon='', secondaryHref='', secondaryLabel='', secondaryIcon='') %}
+<header class="ds-page-header dash-head">
+  <div class="dash-head-copy">
+    {% if eyebrow %}<p class="dash-eyebrow">{{ eyebrow }}</p>{% endif %}
+    <h1 class="dash-title">{{ title }}</h1>
+    {% if subtitle %}<p class="dash-sub">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if actionHref or secondaryHref %}
+  <div class="dash-actions">
+    {% if actionHref %}
+    <a href="{{ actionHref }}" class="btn btn-primary">{{ icon(actionIcon, 'b-icon', 16) if actionIcon }} {{ actionLabel }}</a>
+    {% endif %}
+    {% if secondaryHref %}
+    <a href="{{ secondaryHref }}" class="btn btn-secondary">{{ icon(secondaryIcon, 'b-icon', 16) if secondaryIcon }} {{ secondaryLabel }}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</header>
+{% endmacro %}
+
+{% macro statCard(label, value, meta='', href='', hrefLabel='') %}
+<article class="ds-stat-card">
+  <div class="ds-stat-card__label">{{ label }}</div>
+  <div class="ds-stat-card__value">{{ value }}</div>
+  {% if meta %}<div class="ds-stat-card__meta">{{ meta }}</div>{% endif %}
+  {% if href %}<a href="{{ href }}" class="dash-stat-link">{{ hrefLabel or 'View' }}</a>{% endif %}
+</article>
+{% endmacro %}
+
+{% macro listCard(title, meta='', status='', href='', avatar='') %}
+<a href="{{ href }}" class="ds-list-card">
+  <div class="ds-list-card__avatar">{{ avatar or title.slice(0,2) | upper }}</div>
+  <div>
+    <div class="ds-list-card__title">{{ title }}</div>
+    {% if meta %}<div class="ds-list-card__meta">{{ meta }}</div>{% endif %}
+    {% if status %}<span class="badge badge-info">{{ status }}</span>{% endif %}
+  </div>
+  <span aria-hidden="true">{{ icon('arrow-right', 'b-icon', 18) }}</span>
+</a>
+{% endmacro %}
+
+{% macro emptyState(title, copy, ctaHref='', ctaLabel='', iconName='help') %}
+<section class="ds-empty-state">
+  <div class="ds-empty-state__icon">{{ icon(iconName, 'b-icon', 24) }}</div>
+  <h2>{{ title }}</h2>
+  <p>{{ copy }}</p>
+  {% if ctaHref %}<a href="{{ ctaHref }}" class="btn btn-primary">{{ ctaLabel }}</a>{% endif %}
+</section>
+{% endmacro %}
+
+{% macro skeleton(height='96px') %}
+<div class="mobile-skeleton" style="height: {{ height }};"></div>
+{% endmacro %}

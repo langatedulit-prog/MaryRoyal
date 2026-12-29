@@ -1,0 +1,71 @@
+{% macro tab(href, iconName, label) %}
+{% set active = currentPath == href or (currentPath and href != '/dashboard' and currentPath.startsWith(href + '/')) %}
+<a href="{{ href }}" class="mobile-nav__tab {{ 'active' if active }}" {% if active %}aria-current="page"{% endif %}>
+  {{ icon(iconName, 'b-icon', 21) }}<span>{{ label }}</span>
+</a>
+{% endmacro %}
+
+{% set role = user.role %}
+<nav class="mobile-nav" aria-label="Primary mobile navigation">
+  {{ tab('/dashboard', 'home', 'Home') }}
+  {% if role in ['teacher','senior_teacher'] %}
+    {{ tab('/attendance', 'attendance', 'Attendance') }}
+  {% elif role == 'head_teacher' %}
+    {{ tab('/curriculum/dashboard', 'chart-line', 'Coverage') }}
+  {% elif role == 'deputy' %}
+    {{ tab('/exams', 'exams', 'Exams') }}
+  {% elif role == 'director' %}
+    {{ tab('/exams', 'exams', 'Exams') }}
+  {% elif role == 'secretary' %}
+    {{ tab('/learners', 'learners', 'Learners') }}
+  {% elif role == 'accountant' %}
+    {{ tab('/finance', 'fees', 'Fees') }}
+  {% elif role == 'developer' %}
+    {{ tab('/curriculum', 'curriculum', 'Curriculum') }}
+  {% elif role == 'non_teaching_staff' %}
+    {{ tab('/leave', 'leave', 'Leave') }}
+  {% elif role == 'learner' %}
+    {{ tab('/exams/my-results', 'results', 'Results') }}
+  {% elif role == 'parent' %}
+    {{ tab('/learning', 'book', 'E-learning') }}
+  {% endif %}
+  <div class="mobile-nav__fab-wrap">
+    {% if role in ['teacher','senior_teacher'] %}
+      <a href="/attendance" class="mobile-nav__fab" aria-label="Quick attendance">{{ icon('attendance', 'b-icon', 25) }}</a>
+    {% elif role == 'secretary' %}
+      <a href="/learners/admit" class="mobile-nav__fab" aria-label="Admit learner">{{ icon('user-add', 'b-icon', 25) }}</a>
+    {% elif role == 'accountant' %}
+      <a href="/finance/payments/record" class="mobile-nav__fab" aria-label="Record payment">{{ icon('money', 'b-icon', 25) }}</a>
+    {% elif role in ['director','head_teacher','deputy'] %}
+      <a href="/messages" class="mobile-nav__fab" aria-label="Messages">{{ icon('chat', 'b-icon', 25) }}</a>
+    {% elif role == 'parent' %}
+      <a href="/diary" class="mobile-nav__fab" aria-label="Teacher diary">{{ icon('chat', 'b-icon', 25) }}</a>
+    {% else %}
+      <a href="/dashboard" class="mobile-nav__fab" aria-label="Quick action">{{ icon('plus', 'b-icon', 25) }}</a>
+    {% endif %}
+  </div>
+  {% if role in ['teacher','senior_teacher'] %}
+    {{ tab('/learning', 'book', 'E-learning') }}
+  {% elif role == 'head_teacher' %}
+    {{ tab('/exams', 'exams', 'Exams') }}
+  {% elif role == 'deputy' %}
+    {{ tab('/attendance/dashboard', 'attendance', 'Attendance') }}
+  {% elif role == 'director' %}
+    {{ tab('/finance', 'finance', 'Finance') }}
+  {% elif role == 'secretary' %}
+    {{ tab('/finance', 'fees', 'Fees') }}
+  {% elif role == 'accountant' %}
+    {{ tab('/payroll', 'payroll', 'Payroll') }}
+  {% elif role == 'developer' %}
+    {{ tab('/dev', 'dev', 'Dev') }}
+  {% elif role == 'non_teaching_staff' %}
+    {{ tab('/welfare/member', 'wallet', 'Welfare') }}
+  {% elif role == 'learner' %}
+    {{ tab('/learning', 'book', 'E-learning') }}
+  {% elif role == 'parent' %}
+    {{ tab('/finance/my-statement', 'fees', 'Fees') }}
+  {% endif %}
+  <button type="button" class="mobile-nav__tab mobile-nav__more" data-mobile-more aria-label="Open More sheet">
+    {{ icon('menu', 'b-icon', 21) }}<span>More</span>
+  </button>
+</nav>

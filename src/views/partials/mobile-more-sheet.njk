@@ -1,0 +1,25 @@
+{% if user %}
+<div class="mobile-sheet-backdrop" data-mobile-sheet-backdrop></div>
+<section class="mobile-sheet" data-mobile-sheet aria-hidden="true" aria-labelledby="mobileMoreTitle">
+  <div class="mobile-sheet__handle"></div>
+  <div class="mobile-sheet__profile">
+    <div class="mobile-sheet__avatar">{{ (user.full_name or 'U').split(' ')[0][0] }}{{ (user.full_name or '').split(' ')[1][0] if (user.full_name or '').split(' ')[1] else '' }}</div>
+    <div>
+      <div class="mobile-sheet__name" id="mobileMoreTitle">{{ user.full_name }}</div>
+      <div class="mobile-sheet__role">{{ user.role | replace('_',' ') | title }}</div>
+    </div>
+    <button type="button" class="mobile-theme-toggle" data-mobile-theme-toggle aria-label="Toggle theme" aria-pressed="false">
+      <span class="mobile-theme-toggle__moon"><svg class="b-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.1A9 9 0 1 1 8.9 3a7 7 0 0 0 12.1 12.1Z" fill="currentColor"/></svg></span>
+      <span class="mobile-theme-toggle__sun"><svg class="b-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+    </button>
+  </div>
+  <button type="button" class="sr-only" data-mobile-sheet-close>Close More sheet</button>
+  <div class="mobile-sheet__grid">
+    {% include "partials/nav.njk" %}
+    <a href="/accounts/change-password" class="mobile-sheet__settings">{{ icon('settings', 'b-icon', 21) }}<span>Settings</span></a>
+  </div>
+  <form method="POST" action="/logout" data-confirm-signout>
+    <button type="submit" class="mobile-sheet__logout">{{ icon('logout', 'b-icon', 18) }} Sign out</button>
+  </form>
+</section>
+{% endif %}

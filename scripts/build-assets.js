@@ -13,6 +13,12 @@ const assets = [
   ['public/css/finance-documents.css', 'css'],
   ['public/css/scheme-review.css', 'css'],
   ['public/css/leave-mobile.css', 'css'],
+  ['public/css/workspace.css', 'css'],
+  ['public/css/shared-shell.css', 'css'],
+  ['public/css/shared-components.css', 'css'],
+  ['public/css/mobile-tokens.css', 'css'],
+  ['public/css/mobile-shell.css', 'css'],
+  ['public/css/mobile-components.css', 'css'],
   ['public/js/app.js', 'js'],
   ['public/js/global-search.js', 'js'],
   ['public/js/auth-slideshow.js', 'js'],
@@ -20,6 +26,10 @@ const assets = [
   ['public/js/welfare-member-status.js', 'js'],
   ['public/js/scheme-pdf-preview.js', 'js'],
   ['public/js/live-classroom.js', 'js']
+  ,
+  ['public/js/shared-shell.js', 'js']
+  ,
+  ['public/js/mobile-app.js', 'js']
 ];
 
 async function main() {

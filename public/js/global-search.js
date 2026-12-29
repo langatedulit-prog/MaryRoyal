@@ -1,6 +1,5 @@
 (function () {
-  var root = document.querySelector('[data-global-search]');
-  if (!root) return;
+  document.querySelectorAll('[data-global-search]').forEach(function (root) {
 
   var toggle = root.querySelector('[data-global-search-toggle]');
   var panel = root.querySelector('#global-search-panel');
@@ -154,5 +153,6 @@
   });
   document.addEventListener('click', function (event) {
     if (!root.contains(event.target) && !panel.hidden) setExpanded(false);
+  });
   });
 })();
