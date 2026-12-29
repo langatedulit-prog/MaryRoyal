@@ -1,0 +1,39 @@
+'use strict';
+/**
+ * Builds the local SVG sprite public/v2/icons.svg for the rebuilt frontend.
+ * Base glyphs are the project's own vendored Remix Icon paths (src/lib/icons.js,
+ * Apache-2.0, already part of the repo). A handful of extra UI glyphs used only
+ * by the v2 shell are added below. No network, no icon font, no CDN.
+ */
+const fs = require('fs');
+const path = require('path');
+const { ICONS } = require('../../src/lib/icons');
+
+const EXTRA = {
+  bell: '<path d="M12 22C10.8954 22 10 21.1046 10 20H14C14 21.1046 13.1046 22 12 22ZM18 16V11C18 8.5 16.9 6.4 15 5.5V5C15 3.34315 13.6569 2 12 2C10.3431 2 9 3.34315 9 5V5.5C7.1 6.4 6 8.5 6 11V16L4 18V19H20V18L18 16ZM8 11C8 8.79086 9.79086 7 12 7C14.2091 7 16 8.79086 16 11V17H8V11Z"/>',
+  sun: '<path d="M12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6C15.3137 6 18 8.68629 18 12C18 15.3137 15.3137 18 12 18ZM12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16ZM11 1H13V4H11V1ZM11 20H13V23H11V20ZM3.51472 4.92893L4.92893 3.51472L7.05025 5.63604L5.63604 7.05025L3.51472 4.92893ZM16.9497 18.364L18.364 16.9497L20.4853 19.0711L19.0711 20.4853L16.9497 18.364ZM19.0711 3.51472L20.4853 4.92893L18.364 7.05025L16.9497 5.63604L19.0711 3.51472ZM5.63604 16.9497L7.05025 18.364L4.92893 20.4853L3.51472 19.0711L5.63604 16.9497ZM23 11V13H20V11H23ZM4 11V13H1V11H4Z"/>',
+  moon: '<path d="M10 7C10 10.866 13.134 14 17 14C18.9584 14 20.729 13.1957 21.9995 11.8995C22 11.933 22 11.9665 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C12.0335 2 12.067 2 12.1005 2.00049C10.8043 3.27098 10 5.04157 10 7Z"/>',
+  'chevron-down': '<path d="M11.9997 13.1714L16.9495 8.22168L18.3637 9.63589L11.9997 15.9999L5.63574 9.63589L7.04996 8.22168L11.9997 13.1714Z"/>',
+  'chevron-right': '<path d="M13.1714 12.0007L8.22168 7.05093L9.63589 5.63672L15.9999 12.0007L9.63589 18.3646L8.22168 16.9504L13.1714 12.0007Z"/>',
+  'chevron-left': '<path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z"/>',
+  'calendar-check': '<path d="M17 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H7V1H9V3H15V1H17V3ZM4 9V19H20V9H4ZM4 5V7H20V5H4ZM15.0355 13.3787L16.4497 14.7929L11.3284 19.9142L7.79289 16.3787L9.20711 14.9645L11.3284 17.0858L15.0355 13.3787Z"/>',
+  chat: '<path d="M6.45455 19L2 22V4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V18C22 18.5523 21.5523 19 21 19H6.45455ZM5.44722 17H20V5H4V18.3851L5.44722 17ZM8 9H16V11H8V9ZM8 13H13V15H8V13Z"/>',
+  admissions: '<path d="M9 2H15C15.5523 2 16 2.44772 16 3V4H19C19.5523 4 20 4.44772 20 5V20C20 20.5523 19.5523 21 19 21H5C4.44772 21 4 20.5523 4 20V5C4 4.44772 4.44772 4 5 4H8V3C8 2.44772 8.44772 2 9 2ZM6 6V19H18V6H16V7C16 7.55228 15.5523 8 15 8H9C8.44772 8 8 7.55228 8 7V6H6ZM11 11H13V13H15V15H13V17H11V15H9V13H11V11Z"/>',
+  install: '<path d="M7 2H17C17.5523 2 18 2.44772 18 3V21C18 21.5523 17.5523 22 17 22H7C6.44772 22 6 21.5523 6 21V3C6 2.44772 6.44772 2 7 2ZM8 4V20H16V4H8ZM11 7H13V11H15L12 14.5L9 11H11V7Z"/>',
+};
+
+const ALIASES = { library: ICONS['book-read'], behaviour: ICONS['heart'], wellbeing: ICONS['heart'] };
+
+const symbols = [];
+const seen = new Set();
+for (const [name, inner] of Object.entries({ ...EXTRA, ...ALIASES, ...ICONS })) {
+  const key = 'i-' + name;
+  if (seen.has(key)) continue;
+  seen.add(key);
+  symbols.push(`<symbol id="${key}" viewBox="0 0 24 24">${inner}</symbol>`);
+}
+const out = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">\n${symbols.join('\n')}\n</svg>\n`;
+const target = path.resolve(__dirname, '..', '..', 'public', 'v2', 'icons.svg');
+fs.mkdirSync(path.dirname(target), { recursive: true });
+fs.writeFileSync(target, out);
+console.log(`icons.svg written: ${symbols.length} symbols, ${out.length} bytes`);
