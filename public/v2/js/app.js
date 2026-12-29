@@ -363,15 +363,53 @@
   });
 
   /* ---------------- Password visibility ---------------- */
-  $all('[data-v2-password-toggle]').forEach(function (btn) {
+  $all('[data-v2-password-toggle], [data-password-toggle]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var input = doc.getElementById(btn.getAttribute('data-v2-password-toggle'));
+      var target = btn.getAttribute('data-v2-password-toggle') || btn.getAttribute('data-password-toggle');
+      var input = doc.getElementById(target);
       if (!input) return;
       var show = input.type === 'password';
       input.type = show ? 'text' : 'password';
       btn.setAttribute('aria-pressed', String(show));
       btn.textContent = show ? 'Hide' : 'Show';
       btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+
+  /* ---------------- Login submit progress ---------------- */
+  $all('form[data-v2-login-form]').forEach(function (form) {
+    form.addEventListener('submit', function () {
+      if (form.dataset.submitting === '1') return;
+      if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
+      form.dataset.submitting = '1';
+      var button = form.querySelector('[data-login-submit]');
+      var spinner = form.querySelector('[data-login-spinner]');
+      var label = form.querySelector('[data-login-submit-label]');
+      var progress = doc.querySelector('[data-login-progress]');
+      if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
+      if (spinner) spinner.hidden = false;
+      if (label) label.textContent = 'Signing in…';
+      if (progress) {
+        progress.hidden = false;
+        progress.textContent = 'Checking your school account and signing you in securely…';
+      }
+    });
+  });
+
+  /* ---------------- Copy to clipboard buttons ---------------- */
+  $all('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = doc.querySelector(btn.getAttribute('data-copy'));
+      if (!target) return;
+      var text = (target.textContent || '').trim();
+      var done = function () {
+        var original = btn.innerHTML;
+        btn.textContent = 'Copied';
+        window.setTimeout(function () { btn.innerHTML = original; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {});
+      }
     });
   });
 

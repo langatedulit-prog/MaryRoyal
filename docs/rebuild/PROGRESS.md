@@ -10,3 +10,5 @@ One line per completed step (Africa/Nairobi local time). Commit hashes reference
 - 2026-12-29 23:14 — Frontend switch (`FRONTEND_VERSION` + dev/test cookie), version-aware Nunjucks loader (v2 first, legacy pages redirected to `layouts/base-legacy.njk`) and navigation model committed — `b42bfe8`.
 - 2026-12-29 23:16 — Design tokens, `app.css` (token-only colours, no raw hex), local SVG sprite (137 icons), PWA manifest/icons/service worker/offline page committed — `6d68bde`.
 - 2026-12-29 23:18 — v2 app shell `layouts/base.njk`, UI macros, dev-only `/v2/dev/palette` + `/v2/dev/components` verified at 375x667 and 1280x800 light+dark (0 console errors) — `5d0da24`.
+
+- 2026-12-29 23:38 - Auth + privacy challenge pages rebuilt natively on the v2 shell (`views-v2/auth`: login, verify-2fa, setup-2fa, privacy, password-reset-result), CSS variables audited against tokens (`scripts/rebuild/audit-css-vars.js`, 0 undefined, 0 raw hex in app.css), login form spinner/OTP/copy/password-toggle bindings added; /login, /privacy, /dashboard verified at 375x667 & 1280x800 with 0 console errors and 0 overflow.

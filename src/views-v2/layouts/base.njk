@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="/static/v2/css/app.css?v={{ assetVersion }}">
   {% block head %}{% endblock %}
 </head>
-<body class="v2-body {% block bodyClass %}{% endblock %}" data-current-path="{{ currentPath or '' }}" data-mobile-title="{{ pageLabel }}"{% if user and user.totp_verified and not user.must_change_password %} data-live-notifications{% endif %}>
+<body class="v2-body {% block bodyClass %}{% endblock %}{% if not showShell %} v2-bare{% endif %}" data-current-path="{{ currentPath or '' }}" data-mobile-title="{{ pageLabel }}"{% if user and user.totp_verified and not user.must_change_password %} data-live-notifications{% endif %}>
   <a class="v2-skip" href="#main">Skip to main content</a>
 
   {% if showShell %}
