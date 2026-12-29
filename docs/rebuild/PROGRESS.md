@@ -5,3 +5,8 @@ One line per completed step (Africa/Nairobi local time). Commit hashes reference
 - 2026-12-29 22:45 — Baseline committed on new branch `frontend-rebuild` (`56f8e98`).
 - 2026-12-29 22:55 — Route/template inventory extracted (`scripts/rebuild/extract-inventory.js`, 309 routes, 145 templates) — uncommitted working log.
 - 2026-12-29 23:05 — Disposable Docker Postgres started; dev DB `mrs_rebuild_dev` reset + seeded; app running on :3100 (login reached, 200).
+
+- 2026-12-29 23:10 — Phase 0 complete: before screenshots captured for all 11 roles at 375x667 and 1280x800 (614 files, `docs/rebuild/SCREENSHOTS/before`). Baseline vitest run recorded (`docs/rebuild/logs/baseline-vitest.log`, pre-existing failures triaged in ISSUES.md). Commit `d06bf13`.
+- 2026-12-29 23:14 — Frontend switch (`FRONTEND_VERSION` + dev/test cookie), version-aware Nunjucks loader (v2 first, legacy pages redirected to `layouts/base-legacy.njk`) and navigation model committed — `b42bfe8`.
+- 2026-12-29 23:16 — Design tokens, `app.css` (token-only colours, no raw hex), local SVG sprite (137 icons), PWA manifest/icons/service worker/offline page committed — `6d68bde`.
+- 2026-12-29 23:18 — v2 app shell `layouts/base.njk`, UI macros, dev-only `/v2/dev/palette` + `/v2/dev/components` verified at 375x667 and 1280x800 light+dark (0 console errors) — `5d0da24`.
