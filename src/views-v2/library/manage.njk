@@ -1,0 +1,273 @@
+{% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
+
+{% block title %}Library - {{ schoolName }}{% endblock %}
+
+{% block content %}
+<div class="v2-stack v2-stack--lg">
+  <header class="v2-page-head">
+    <div class="v2-page-head__copy">
+      <p class="v2-eyebrow">Library</p>
+      <h1 class="v2-page-title">{{ ui.icon('book', 22) }} Library</h1>
+      <p class="v2-page-sub">Track all copies, see which teacher has each book, and record losses or returns.</p>
+    </div>
+  </header>
+
+  <div class="v2-grid v2-grid--2" style="margin-bottom: var(--space-5);">
+    <section class="v2-card v2-card--pad v2-stack" aria-labelledby="add-books-heading">
+      <h2 class="v2-card__title" id="add-books-heading">Add books to inventory</h2>
+      <form method="POST" action="/library/books" class="v2-form">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        <div class="v2-field">
+          <label class="v2-label" for="book-title">Book title <span class="v2-req" aria-hidden="true">*</span></label>
+          <input class="v2-input" id="book-title" name="title" type="text" maxlength="200" autocomplete="off" required>
+        </div>
+        <div class="v2-field">
+          <label class="v2-label" for="book-author">Author</label>
+          <input class="v2-input" id="book-author" name="author" type="text" maxlength="200" autocomplete="off">
+        </div>
+        <div class="v2-form-grid">
+          <div class="v2-field">
+            <label class="v2-label" for="book-isbn">ISBN</label>
+            <input class="v2-input" id="book-isbn" name="isbn" type="text" maxlength="40" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="v2-field">
+            <label class="v2-label" for="book-copies">Number of copies <span class="v2-req" aria-hidden="true">*</span></label>
+            <input class="v2-input" id="book-copies" name="total_copies" type="number" inputmode="numeric" min="1" max="5000" step="1" value="1" required>
+          </div>
+        </div>
+        <div class="v2-actions" style="margin-top: var(--space-3);">
+          <button class="v2-btn v2-btn--primary v2-btn--block" type="submit">{{ ui.icon('add', 18) }}<span>Add to inventory</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="v2-card v2-card--pad v2-stack" aria-labelledby="issue-book-heading">
+      <h2 class="v2-card__title" id="issue-book-heading">Issue a book</h2>
+      <form method="POST" action="/library/issues" class="v2-form">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        <div class="v2-field">
+          <label class="v2-label" for="issue-book">Available book <span class="v2-req" aria-hidden="true">*</span></label>
+          <select class="v2-select" id="issue-book" name="book_id" required>
+            <option value="">Choose a book</option>
+            {% for book in books %}
+            {% if book.available_copies > 0 %}
+            <option value="{{ book.id }}">{{ book.title }}{% if book.author %} — {{ book.author }}{% endif %} ({{ book.available_copies }} available)</option>
+            {% endif %}
+            {% endfor %}
+          </select>
+          {% if not books.length %}<p class="v2-hint">Add a book to inventory before issuing.</p>{% endif %}
+        </div>
+        <div class="v2-field">
+          <label class="v2-label" for="issue-teacher">Teacher <span class="v2-req" aria-hidden="true">*</span></label>
+          <input
+            class="v2-input"
+            id="issue-teacher"
+            name="teacher_search"
+            type="search"
+            list="issue-teacher-options"
+            inputmode="search"
+            autocomplete="off"
+            aria-describedby="issue-teacher-hint"
+            placeholder="Type a teacher name"
+            required>
+          <datalist id="issue-teacher-options">
+            {% for teacher in teachers %}
+            <option value="{{ teacher.full_name }} ({{ teacher.role | replace('_', ' ') | title }})" data-teacher-id="{{ teacher.id }}"></option>
+            {% endfor %}
+          </datalist>
+          <input type="hidden" id="issue-teacher-id" name="teacher_id">
+          <p class="v2-hint" id="issue-teacher-hint">Start typing a name and choose the matching teacher.</p>
+        </div>
+        <div class="v2-actions" style="margin-top: var(--space-3);">
+          <button class="v2-btn v2-btn--primary v2-btn--block" type="submit">{{ ui.icon('book', 18) }}<span>Record issue</span></button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <section class="v2-card v2-stack" aria-labelledby="book-inventory-heading">
+    <div class="v2-section-head">
+      <h2 class="v2-section-title" id="book-inventory-heading">Book inventory</h2>
+      <span class="v2-badge v2-badge--info">{{ books.length }} title{{ '' if books.length == 1 else 's' }}</span>
+    </div>
+
+    <div class="v2-only-mobile v2-stack v2-stack--sm">
+      {% for book in books %}
+      <article class="v2-card v2-panel">
+        <div class="v2-panel__head">
+          <div style="min-width: 0;">
+            <h3 class="v2-card__title">{{ book.title }}</h3>
+            <p class="v2-panel__sub">{{ book.author or '—' }} · {{ book.isbn or '—' }}</p>
+          </div>
+        </div>
+        <dl class="v2-dl" style="grid-template-columns: repeat(3, 1fr);">
+          <div><dt>Total copies</dt><dd>{{ book.total_copies }}</dd></div>
+          <div><dt>Lost</dt><dd>{{ book.lost_copies }}</dd></div>
+          <div><dt>Available</dt><dd style="color: var(--color-success-text); font-weight: 600;">{{ book.available_copies }}</dd></div>
+        </dl>
+      </article>
+      {% else %}
+      {{ ui.emptyState('No books in inventory', 'No books have been added to the inventory yet.', '/library/manage', 'Add first book', 'book') }}
+      {% endfor %}
+    </div>
+
+    <div class="v2-only-desktop v2-table-wrap">
+      <table class="v2-table">
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Author</th>
+            <th scope="col">ISBN</th>
+            <th scope="col">Total copies</th>
+            <th scope="col">Lost</th>
+            <th scope="col" class="is-num">Available</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in books %}
+          <tr>
+            <td style="font-weight: 600;">{{ book.title }}</td>
+            <td>{{ book.author or '—' }}</td>
+            <td>{{ book.isbn or '—' }}</td>
+            <td>{{ book.total_copies }}</td>
+            <td>{{ book.lost_copies }}</td>
+            <td class="is-num" style="color: var(--color-success-text); font-weight: 600;">{{ book.available_copies }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="text-align: center; padding: var(--space-8); color: var(--color-text-tertiary);">No books have been added to the inventory yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="v2-card v2-stack" aria-labelledby="book-loans-heading" style="margin-top: var(--space-5);">
+    <div class="v2-section-head">
+      <h2 class="v2-section-title" id="book-loans-heading">Book loans and loss history</h2>
+      <span class="v2-badge v2-badge--info">{{ loans.length }} loan{{ '' if loans.length == 1 else 's' }}</span>
+    </div>
+
+    <div class="v2-only-mobile v2-stack v2-stack--sm">
+      {% for loan in loans %}
+      {% set loanStatusBadge = 'info' %}{% if loan.status == 'lost' %}{% set loanStatusBadge = 'warning' %}{% elif loan.status == 'returned' %}{% set loanStatusBadge = 'success' %}{% endif %}
+      <article class="v2-card v2-panel">
+        <div class="v2-panel__head">
+          <div style="min-width: 0;">
+            <h3 class="v2-card__title">{{ loan.book_title }}</h3>
+            <p class="v2-panel__sub">{{ loan.teacher_name }} · {{ loan.issued_at | date('short') }}</p>
+          </div>
+          <span class="v2-badge v2-badge--{{ loanStatusBadge }}">{{ loan.status_label }}</span>
+        </div>
+        <dl class="v2-dl">
+          <div><dt>Status action</dt><dd>
+            {% if loan.status == 'return_requested' %}
+            <form method="POST" action="/library/issues/{{ loan.id }}/confirm-return" class="v2-form" style="display: inline;">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+              <button type="submit" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('check', 14) }}<span>Confirm return</span></button>
+            </form>
+            {% elif loan.status == 'returned' %}
+            Returned {{ loan.return_confirmed_at | date('short') }}
+            {% elif loan.status == 'lost' %}
+            Lost {{ loan.lost_at | date('short') }} · Recorded by {{ loan.lost_by_name }}
+            {% elif canManage %}
+            <form method="POST" action="/library/issues/{{ loan.id }}/mark-lost" class="v2-form" data-v2-confirm="Mark this loan as lost? The copy will be removed from available stock." style="display: inline;">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+              <button type="submit" class="v2-btn v2-btn--secondary v2-btn--sm">{{ ui.icon('warning', 14) }}<span>Mark lost</span></button>
+            </form>
+            {% else %}
+            —
+            {% endif %}
+          </dd></div>
+        </dl>
+      </article>
+      {% else %}
+      {{ ui.emptyState('No book loans recorded', 'No book loans have been recorded.', '', '', 'book') }}
+      {% endfor %}
+    </div>
+
+    <div class="v2-only-desktop v2-table-wrap">
+      <table class="v2-table">
+        <thead>
+          <tr>
+            <th scope="col">Book</th>
+            <th scope="col">Teacher</th>
+            <th scope="col">Issued</th>
+            <th scope="col">Status</th>
+            <th scope="col">Return / loss</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loan in loans %}
+          {% set loanStatusBadge2 = 'info' %}{% if loan.status == 'lost' %}{% set loanStatusBadge2 = 'warning' %}{% elif loan.status == 'returned' %}{% set loanStatusBadge2 = 'success' %}{% endif %}
+          <tr>
+            <td>{{ loan.book_title }}</td>
+            <td>{{ loan.teacher_name }}</td>
+            <td>{{ loan.issued_at | date('short') }}</td>
+            <td><span class="v2-badge v2-badge--{{ loanStatusBadge2 }}">{{ loan.status_label }}</span></td>
+            <td>
+              {% if loan.status == 'return_requested' %}
+              <form method="POST" action="/library/issues/{{ loan.id }}/confirm-return" class="v2-form" style="display: inline;">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <button type="submit" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('check', 14) }}<span>Confirm return</span></button>
+              </form>
+              {% elif loan.status == 'returned' %}
+              {{ loan.return_confirmed_at | date('short') }}
+              {% elif loan.status == 'lost' %}
+              {{ loan.lost_at | date('short') }}<div class="v2-small v2-muted">Recorded by {{ loan.lost_by_name }}</div>
+              {% elif canManage %}
+              <form method="POST" action="/library/issues/{{ loan.id }}/mark-lost" class="v2-form" data-v2-confirm="Mark this loan as lost? The copy will be removed from available stock." style="display: inline;">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <button type="submit" class="v2-btn v2-btn--secondary v2-btn--sm">{{ ui.icon('warning', 14) }}<span>Mark lost</span></button>
+              </form>
+              {% else %}
+              —
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align: center; padding: var(--space-8); color: var(--color-text-tertiary);">No book loans have been recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var input = document.getElementById('issue-teacher');
+    var teacherId = document.getElementById('issue-teacher-id');
+    var options = document.querySelectorAll('#issue-teacher-options option');
+    if (!input || !teacherId) return;
+
+    function syncSelection() {
+      var selected = null;
+      for (var i = 0; i < options.length; i += 1) {
+        if (options[i].value === input.value) {
+          selected = options[i];
+          break;
+        }
+      }
+      teacherId.value = selected ? selected.getAttribute('data-teacher-id') : '';
+      input.setCustomValidity(input.value.trim() && !selected
+        ? 'Choose a teacher from the matching suggestions.'
+        : '');
+    }
+
+    input.addEventListener('input', syncSelection);
+    input.addEventListener('change', syncSelection);
+    input.form.addEventListener('submit', function (event) {
+      syncSelection();
+      if (!teacherId.value) {
+        input.setCustomValidity('Choose a teacher from the matching suggestions.');
+        input.reportValidity();
+        event.preventDefault();
+      }
+    });
+    syncSelection();
+  })();
+</script>
+{% endblock %}

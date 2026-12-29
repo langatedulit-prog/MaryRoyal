@@ -1,0 +1,66 @@
+{% extends \"layouts/base.njk\" %}
+{% import \"partials/ui.njk\" as ui %}
+
+{% block title %}{{ learner.full_name }} - Learners profile{% endblock %}
+
+{% block content %}
+<div class=\"v2-stack v2-stack--lg\">
+  <header class=\"v2-page-head\">
+    <div class=\"v2-page-head__copy\">
+      <a href=\"/learners/parents\" class=\"v2-panel__link\" style=\"margin-bottom: var(--space-2);\">
+        {{ ui.icon('arrow-left', 15) }}<span>Back to parents & guardians</span>
+      </a>
+      <p class=\"v2-eyebrow\">{{ learner.relationship or 'Learner' }}</p>
+      <h1 class=\"v2-page-title\">{{ learner.full_name }}</h1>
+      <p class=\"v2-page-sub\">Learner profile and status.</p>
+    </div>
+    <div class=\"v2-page-head__actions\">
+      <a class=\"v2-btn v2-btn--secondary\" href=\"/accounts/new-parent\">
+        {{ ui.icon('key', 18) }}<span>Parent account tools</span>
+      </a>
+    </div>
+  </header>
+
+  <div class=\"v2-grid v2-grid--2\">
+    <section class=\"v2-card v2-stack\" aria-labelledby=\"learner-contact-heading\">
+      <h2 class=\"v2-card__title\" id=\"learner-contact-heading\">Contact and status</h2>
+      <dl class=\"v2-dl\">
+        <div><dt>Phone</dt><dd>{{ learner.phone or 'Not provided' }}</dd></div>
+        <div><dt>Email</dt><dd>{{ learner.email or 'Not provided' }}</dd></div>
+        <div><dt>Status</dt><dd><span class=\"v2-badge v2-badge--{{ 'success' if learner.status == 'active' else 'warning' }}\">{{ learner.status | capitalize }}</span></dd></div>
+        <div><dt>Admission no</dt><dd>{{ learner.admission_no }}</dd></div>
+        <div><dt>Class</dt><dd>{{ learner.class_name or 'Unassigned' }}</dd></div>
+        <div><dt>Grade</dt><dd>{{ learner.grade | gradeLabel or '—' }}</dd></div>
+        {% if learner.status == 'active' %}
+        <div><dt>Last login</dt><dd>{{ learner.last_login | date('short') }}</dd></div>
+        {% endif %}
+      </dl>
+    </section>
+
+    <section class=\"v2-card v2-stack\" aria-labelledby=\"learner-learners-heading\">
+      <div class=\"v2-row v2-row--between\">
+        <h2 class=\"v2-card__title\" id=\"learner-learners-heading\">Linked learners</h2>
+        <span class=\"v2-badge v2-badge--info\">{{ linked_learners | length }}</span>
+      </div>
+      {% if linked_learners.length %}
+      <div class=\"v2-rows\">
+        {% for linked in linked_learners %}
+        <a href=\"/learners/{{ linked.id }}\" class=\"v2-itemrow\" style=\"text-decoration: none; color: inherit;\">
+          <span class=\"v2-row\" style=\"gap: var(--space-3); min-width: 0;\">
+            {{ ui.avatar(linked.full_name, 'sm') }}
+            <span class=\"v2-itemrow__main\">
+              <span class=\"v2-itemrow__title\" style=\"display: block;\">{{ linked.full_name }}</span>
+              <span class=\"v2-itemrow__meta\" style=\"display: flex;\">{{ linked.admission_no }}{% if linked.class_name %} · {{ linked.class_name }}{% endif %}</span>
+            </span>
+          </span>
+          {{ ui.icon('chevron-right', 18, 'v2-muted') }}
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class=\"v2-small v2-muted\">No learners are linked to this profile yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

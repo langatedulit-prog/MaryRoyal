@@ -10,7 +10,7 @@
   <div class="v2-pagination__links">
     {% if page > 1 %}
       <a href="{{ baseUrl }}{{ sep }}page=1" class="v2-pagebtn" aria-label="First page">{{ ui.icon('arrow-left', 16) }}</a>
-      <a href="{{ baseUrl }}{{ sep }}page={{ page - 1 }}" class="v2-pagebtn" aria-label="Previous page">{{ page - 1 }}</a>
+      <a href="{{ baseUrl }}{{ sep }}page={{ page - 1 }}" class="v2-pagebtn" aria-label="Previous page">{{ ui.icon('chevron-left', 16) }}</a>
     {% else %}
       <span class="v2-pagebtn is-disabled" aria-hidden="true">{{ ui.icon('arrow-left', 16) }}</span>
     {% endif %}
@@ -32,10 +32,10 @@
       <a href="{{ baseUrl }}{{ sep }}page={{ totalPages }}" class="v2-pagebtn">{{ totalPages }}</a>
     {% endif %}
     {% if page < totalPages %}
-      <a href="{{ baseUrl }}{{ sep }}page={{ page + 1 }}" class="v2-pagebtn" aria-label="Next page">{{ page + 1 }}</a>
+      <a href="{{ baseUrl }}{{ sep }}page={{ page + 1 }}" class="v2-pagebtn" aria-label="Next page">{{ ui.icon('chevron-right', 16) }}</a>
       <a href="{{ baseUrl }}{{ sep }}page={{ totalPages }}" class="v2-pagebtn" aria-label="Last page">{{ ui.icon('arrow-right', 16) }}</a>
     {% else %}
-      <span class="v2-pagebtn is-disabled" aria-hidden="true">{{ ui.icon('arrow-right', 16) }}</span>
+      <span class="v2-pagebtn is-disabled" aria-hidden="true">{{ ui.icon('chevron-right', 16) }}</span>
     {% endif %}
   </div>
 </nav>

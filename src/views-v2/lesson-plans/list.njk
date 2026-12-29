@@ -1,0 +1,166 @@
+{% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
+
+{% block title %}Daily Lesson Plans - {{ schoolName }}{% endblock %}
+
+{% block content %}
+<div class="v2-stack v2-stack--lg">
+  <header class="v2-page-head">
+    <div class="v2-page-head__copy">
+      <a href="/dashboard" class="v2-panel__link" style="margin-bottom: var(--space-2);">{{ ui.icon('arrow-left', 15) }}<span>Back to Dashboard</span></a>
+      <p class="v2-eyebrow">Lesson Plans</p>
+      <h1 class="v2-page-title">Daily Lesson Plans</h1>
+      <p class="v2-page-sub">CBE structured lesson plans with objectives, learning activities, and assessment.</p>
+    </div>
+    <div class="v2-page-head__actions">
+      <a href="/lesson-plans/assistant" class="v2-btn v2-btn--primary">{{ ui.icon('lightbulb', 18) }}<span>Lesson Plan Assistant</span></a>
+      <a href="/lesson-plans/create" class="v2-btn v2-btn--outline">{{ ui.icon('add', 18) }}<span>Simple Create</span></a>
+      <a href="/lesson-plans/records" class="v2-btn v2-btn--outline">{{ ui.icon('records', 18) }}<span>Records of Work</span></a>
+    </div>
+  </header>
+
+  {% if isTeacher %}
+  <section class="v2-card v2-stack" aria-labelledby="completed-curriculum-title" style="margin-bottom: var(--space-5);">
+    <div class="v2-section-head">
+      <div>
+        <div class="v2-row" style="gap: var(--space-2); margin-bottom: var(--space-1);">
+          <span class="v2-muted" style="font-size: 1.25rem;">{{ ui.icon('curriculum', 20) }}</span>
+          <div>
+            <h2 class="v2-card__title" id="completed-curriculum-title">Completed curriculum lessons</h2>
+            <span class="v2-badge v2-badge--info">{{ completedCurriculumLessons.length }} completed</span>
+          </div>
+        </div>
+        <p class="v2-card__sub">Open a lesson plan or download a copy for your records.</p>
+      </div>
+      <a href="/curriculum/assistant" class="v2-btn v2-btn--secondary v2-btn--sm">{{ ui.icon('curriculum', 14) }}<span>Open Curriculum Assistant</span></a>
+    </div>
+
+    {% if completedCurriculumLessons.length %}
+    <div class="v2-only-mobile v2-stack v2-stack--sm" style="margin-top: var(--space-3);">
+      {% for lesson in completedCurriculumLessons %}
+      <article class="v2-card v2-panel">
+        <div class="v2-panel__head">
+          <div style="min-width: 0;">
+            <h3 class="v2-card__title"><span class="v2-badge v2-badge--info">{{ lesson.grade | gradeLabel }}</span><strong> {{ lesson.subject }}</strong></h3>
+            <p class="v2-panel__sub">Week {{ lesson.week }} · Lesson {{ lesson.lesson_no }} · {{ lesson.strand }} / {{ lesson.sub_strand }}</p>
+          </div>
+        </div>
+        <div class="v2-actions v2-actions--end">
+          <a href="/lesson-plans/curriculum/{{ lesson.scheme_id | urlencode }}/{{ lesson.lesson_id | urlencode }}/view" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('eye', 14) }}<span>View</span></a>
+          <a href="/lesson-plans/curriculum/{{ lesson.scheme_id | urlencode }}/{{ lesson.lesson_id | urlencode }}/download.docx" class="v2-btn v2-btn--secondary v2-btn--sm" download>{{ ui.icon('download', 14) }}<span>Download</span></a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="v2-only-desktop v2-table-wrap">
+      <table class="v2-table">
+        <thead>
+          <tr>
+            <th scope="col">Completed</th>
+            <th scope="col">Grade / Subject</th>
+            <th scope="col">Week / Lesson</th>
+            <th scope="col">Strand / Sub-strand</th>
+            <th scope="col" class="is-num">Lesson plan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lesson in completedCurriculumLessons %}
+          <tr>
+            <td data-label="Completed" class="v2-small v2-muted">{{ lesson.completed_at | date('short') }}</td>
+            <td data-label="Grade / Subject"><span class="v2-badge v2-badge--info">{{ lesson.grade | gradeLabel }}</span><strong> {{ lesson.subject }}</strong></td>
+            <td data-label="Week / Lesson"><strong>Week {{ lesson.week }} · Lesson {{ lesson.lesson_no }}</strong><code class="v2-code">{{ lesson.lesson_id }}</code></td>
+            <td data-label="Strand / Sub-strand"><strong>{{ lesson.strand }}</strong><span> {{ lesson.sub_strand }}</span></td>
+            <td class="is-num" data-label="Lesson plan">
+              <div class="v2-actions v2-actions--end">
+                <a href="/lesson-plans/curriculum/{{ lesson.scheme_id | urlencode }}/{{ lesson.lesson_id | urlencode }}/view" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('eye', 14) }}<span>View</span></a>
+                <a href="/lesson-plans/curriculum/{{ lesson.scheme_id | urlencode }}/{{ lesson.lesson_id | urlencode }}/download.docx" class="v2-btn v2-btn--secondary v2-btn--sm" download>{{ ui.icon('download', 14) }}<span>Download</span></a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    {{ ui.emptyState('No completed lessons yet', 'Mark a lesson complete in Curriculum Assistant and its downloadable plan will appear here.', '', '', 'curriculum') }}
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="v2-card v2-stack" aria-labelledby="lesson-plans-heading">
+    <div class="v2-section-head">
+      <h2 class="v2-section-title" id="lesson-plans-heading">Your Lesson Plans</h2>
+    </div>
+
+    <div class="v2-only-mobile v2-stack v2-stack--sm">
+      {% if plans.length == 0 %}
+      {{ ui.emptyState('No lesson plans yet', 'No lesson plans created yet.', '/lesson-plans/create', 'Create Lesson Plan', 'lesson-plans') }}
+      {% endif %}
+      {% for p in plans %}
+      {% set statusBadge = 'warning' %}{% if p.status in ['saved', 'approved'] %}{% set statusBadge = 'success' %}{% elif p.status == 'submitted' %}{% set statusBadge = 'info' %}{% elif p.status == 'returned' %}{% set statusBadge = 'danger' %}{% endif %}
+      <article class="v2-card v2-panel v2-panel--{{ p.status }}">
+        <div class="v2-panel__head">
+          <div style="min-width: 0;">
+            <h3 class="v2-card__title">{{ p.subject_name }}</h3>
+            <p class="v2-panel__sub">{{ p.class_name }} · {{ p.sub_strand_title or '—' }} · v{{ p.version or 1 }}</p>
+          </div>
+          <span class="v2-badge v2-badge--{{ statusBadge }}">{{ p.status | capitalize }}</span>
+        </div>
+        <div class="v2-actions v2-actions--end">
+          <a href="/lesson-plans/{{ p.id }}" class="v2-btn v2-btn--secondary v2-btn--sm">{{ ui.icon('eye', 14) }}<span>View / Edit</span></a>
+          {% if p.status in ['saved', 'approved'] %}
+          <a href="/lesson-plans/{{ p.id }}/print" class="v2-btn v2-btn--primary v2-btn--sm" target="_blank" rel="noopener">{{ ui.icon('print', 14) }}<span>Print</span></a>
+          <a href="/lesson-plans/{{ p.id }}/download.docx" class="v2-btn v2-btn--secondary v2-btn--sm" download>{{ ui.icon('download', 14) }}<span>.docx</span></a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="v2-only-desktop v2-table-wrap">
+      <table class="v2-table">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Class</th>
+            <th scope="col">Subject</th>
+            <th scope="col">Sub-strand</th>
+            <th scope="col">Version</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="is-num">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if plans.length == 0 %}
+          <tr>
+            <td colspan="7" style="text-align: center; padding: var(--space-8); color: var(--color-text-tertiary);">No lesson plans created yet.</td>
+          </tr>
+          {% endif %}
+
+          {% for p in plans %}
+          {% set statusBadge = 'warning' %}{% if p.status in ['saved', 'approved'] %}{% set statusBadge = 'success' %}{% elif p.status == 'submitted' %}{% set statusBadge = 'info' %}{% elif p.status == 'returned' %}{% set statusBadge = 'danger' %}{% endif %}
+          <tr>
+            <td data-label="Date" style="white-space: nowrap;"><strong>{{ p.plan_date | date('short') }}</strong></td>
+            <td data-label="Class">{{ p.class_name }}</td>
+            <td data-label="Subject">{{ p.subject_name }}</td>
+            <td data-label="Sub-strand">{{ p.sub_strand_title or '—' }}</td>
+            <td data-label="Version">v{{ p.version or 1 }}</td>
+            <td data-label="Status"><span class="v2-badge v2-badge--{{ statusBadge }}">{{ p.status | capitalize }}</span></td>
+            <td class="is-num" data-label="Actions">
+              <div class="v2-actions v2-actions--end">
+                <a href="/lesson-plans/{{ p.id }}" class="v2-btn v2-btn--secondary v2-btn--sm">{{ ui.icon('eye', 14) }}<span>View / Edit</span></a>
+                {% if p.status in ['saved', 'approved'] %}
+                <a href="/lesson-plans/{{ p.id }}/print" class="v2-btn v2-btn--primary v2-btn--sm" target="_blank" rel="noopener">{{ ui.icon('print', 14) }}<span>Print</span></a>
+                <a href="/lesson-plans/{{ p.id }}/download.docx" class="v2-btn v2-btn--secondary v2-btn--sm" download>{{ ui.icon('download', 14) }}<span>.docx</span></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

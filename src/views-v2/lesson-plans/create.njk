@@ -1,0 +1,100 @@
+{% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
+
+{% block title %}Draft Lesson Plan - {{ schoolName }}{% endblock %}
+
+{% block content %}
+<div class="v2-stack v2-stack--lg">
+  <header class="v2-page-head">
+    <div class="v2-page-head__copy">
+      <a href="/lesson-plans" class="v2-panel__link" style="margin-bottom: var(--space-2);">{{ ui.icon('arrow-left', 15) }}<span>Back to Lesson Plans</span></a>
+      <p class="v2-eyebrow">Lesson Plans</p>
+      <h1 class="v2-page-title">Draft Lesson Plan</h1>
+      <p class="v2-page-sub">Create a lesson plan from a strand in the active Curriculum Assistant scheme.</p>
+    </div>
+  </header>
+
+  <section class="v2-card v2-card--pad v2-stack" style="max-width: 650px; margin-bottom: var(--space-4); border-left: 3px solid var(--color-brand);">
+    <h2 class="v2-card__title" style="margin-top: 0; font-size: 1.05rem;">Prefer a guided conversation?</h2>
+    <p class="v2-card__sub" style="margin-bottom: var(--space-3);">The Lesson Plan Assistant guides you through your class, learning area and available curriculum strands.</    <a href="/lesson-plans/assistant" class="v2-btn v2-btn--primary">{{ ui.icon('lightbulb', 16) }}<span>Open the Lesson Plan Assistant</span></a>
+  </section>
+
+  <section class="v2-card v2-stack" style="max-width: 650px;">
+    <!-- Selector step to load sub-strands -->
+    <form method="GET" action="/lesson-plans/create" class="v2-form" style="margin-bottom: var(--space-5);" data-v2-auto-submit>
+      <div class="v2-form-grid">
+        <div class="v2-field">
+          <label class="v2-label" for="class_id">Class <span class="v2-req" aria-hidden="true">*</span></label>
+          <select id="class_id" name="class_id" class="v2-select" required>
+            <option value="">-- Choose Class --</option>
+            {% for c in classes %}
+            <option value="{{ c.id }}" {% if selectedClassId == c.id %}selected{% endif %}>{{ c.name }} ({{ c.grade | gradeLabel }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="v2-field">
+          <label class="v2-label" for="subject_id">Subject <span class="v2-req" aria-hidden="true">*</span></label>
+          <select id="subject_id" name="subject_id" class="v2-select" required {% if not subjects.length %}disabled{% endif %}>
+            <option value="">-- Choose Subject --</option>
+            {% for s in subjects %}
+            <option value="{{ s.id }}" {% if selectedSubjectId == s.id %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+          {% if subjects.length %}
+          <p class="v2-hint">Only learning areas assigned to the selected class are shown.</p>
+          {% elif selectedClassId %}
+          <p class="v2-hint">No learning areas are assigned to this class yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+
+    <!-- Plan submission form -->
+    <form method="POST" action="/lesson-plans/create" class="v2-form">
+      <input type="hidden" name="class_id" value="{{ selectedClassId }}">
+      <input type="hidden" name="subject_id" value="{{ selectedSubjectId }}">
+
+      <div class="v2-field">
+        <label class="v2-label" for="plan_date">Lesson Date <span class="v2-req" aria-hidden="true">*</span></label>
+        <input type="date" id="plan_date" name="plan_date" class="v2-input" value="{{ today }}" required>
+      </div>
+
+      <div class="v2-field">
+        {% if curriculumLessons.length %}
+        <label class="v2-label" for="curriculum_lesson_key">Curriculum Assistant strand <span class="v2-req" aria-hidden="true">*</span></label>
+        <select id="curriculum_lesson_key" name="curriculum_lesson_key" class="v2-select" required>
+          <option value="">-- Select a strand --</option>
+          {% for lesson in curriculumLessons %}
+          <option value="{{ lesson.lesson_key }}"{% if curriculumLessons.length == 1 %} selected{% endif %}>{{ lesson.strand }} · {{ lesson.sub_strand }}</option>
+          {% endfor %}
+        </select>
+        <p class="v2-hint">Showing active strands for this grade and learning area. Selection is not restricted by week or term.</p>
+        {% elif subStrands.length %}
+        <label class="v2-label" for="sub_strand_id">Approved curriculum sub-strand <span class="v2-req" aria-hidden="true">*</span></label>
+        <select id="sub_strand_id" name="sub_strand_id" class="v2-select" required>
+          <option value="">-- Select a sub-strand --</option>
+          {% for ss in subStrands %}
+          <option value="{{ ss.id }}"{% if subStrands.length == 1 %} selected{% endif %}>{{ ss.strand_title }} · {{ ss.item_text }}{% if ss.source_page %} · KICD p{{ ss.source_page }}{% endif %}</option>
+          {% endfor %}
+        </select>
+        <p class="v2-hint">No active imported scheme is available, so approved curriculum sub-strands are shown.</p>
+        {% else %}
+        <label class="v2-label" for="curriculum_lesson_key">Curriculum Assistant strand</label>
+        <select id="curriculum_lesson_key" name="curriculum_lesson_key" class="v2-select" disabled>
+          <option value="">No active strands are available</option>
+        </select>
+        <p class="v2-hint">No approved strands are available for this grade and learning area yet. Curriculum Assistant strands appear here after academic approval. Ask the Deputy, Senior Teacher, or Head Teacher to review the curriculum in Curriculum Sources.</p>
+        {% endif %}
+      </div>
+
+      <p class="v2-hint">The draft uses approved outcomes and a school planning template. Review it before submitting.</p>
+
+      <div class="v2-actions v2-actions--end" style="margin-top: var(--space-4);">
+        <button type="submit" class="v2-btn v2-btn--primary v2-btn--lg" {% if not selectedClassId or not selectedSubjectId %}disabled{% endif %}>{{ ui.icon('edit', 18) }}<span>Draft Plan &amp; Continue</span></button>
+        <a href="/lesson-plans" class="v2-btn v2-btn--secondary">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

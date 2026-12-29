@@ -531,10 +531,34 @@
       if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
     });
   });
+  $all('[data-v2-dialog-close]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var dialog = btn.closest('dialog');
+      if (dialog && typeof dialog.close === 'function') dialog.close();
+    });
+  });
+  $all('dialog.v2-dialog').forEach(function (dialog) {
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog && typeof dialog.close === 'function') dialog.close();
+    });
+  });
+  $all('form[data-v2-confirm]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      if (!window.confirm(form.getAttribute('data-v2-confirm'))) event.preventDefault();
+    });
+  });
   $all('[data-v2-toggle-hidden]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var target = doc.getElementById(btn.getAttribute('data-v2-toggle-hidden'));
       if (target) target.hidden = !target.hidden;
+    });
+  });
+
+  /* ---------------- Auto-submit forms on select change ---------------- */
+  $all('form[data-v2-auto-submit] select').forEach(function (select) {
+    select.addEventListener('change', function () {
+      var form = select.closest('form');
+      if (form) form.requestSubmit();
     });
   });
 })();

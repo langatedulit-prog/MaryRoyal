@@ -6,8 +6,14 @@
  * accepting the privacy notice and completing the account's own 2FA.
  */
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
 const OTPAuth = require('otpauth');
 const { Pool } = require('pg');
+
+// Cache authenticated browser cookies per username to avoid hitting the login
+// rate limiter when many screenshots/tests run back-to-back.
+const cacheDir = process.env.V2_SESSION_CACHE || path.join(os.tmpdir(), 'mrs-v2-sessions');
 
 const { decryptTotpSecret } = require(path.resolve(__dirname, '..', '..', 'src', 'lib', 'totp-secrets'));
 
@@ -20,6 +26,21 @@ function getPool() {
 async function login(page, username, options = {}) {
   const base = options.base || process.env.CAPTURE_BASE || 'http://localhost:3200';
   const password = options.password || 'password';
+  const cacheFile = path.join(cacheDir, username + '.json');
+  if (!options.fresh && fs.existsSync(cacheFile)) {
+    try {
+      const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+      if (cached.base === base && Array.isArray(cached.cookies) && cached.cookies.length) {
+        await page.context().addCookies(cached.cookies);
+        await page.goto(base + '/dashboard', { waitUntil: 'domcontentloaded' });
+        const landed = new URL(page.url()).pathname;
+        if (!landed.startsWith('/login') && !landed.startsWith('/privacy') && !landed.includes('2fa') && !landed.includes('change-password')) {
+          return page.url();
+        }
+        await page.context().clearCookies();
+      }
+    } catch (e) { /* fall through to a fresh login */ }
+  }
   await page.goto(base + '/login', { waitUntil: 'domcontentloaded' });
   await page.fill('input[name="username"]', username);
   await page.fill('input[name="password"]', password);
@@ -65,6 +86,11 @@ async function login(page, username, options = {}) {
   if (page.url().includes('/accounts/change-password')) {
     throw new Error('Seeded account is forced to change password');
   }
+  try {
+    const cookies = await page.context().cookies();
+    fs.mkdirSync(cacheDir, { recursive: true });
+    fs.writeFileSync(cacheFile, JSON.stringify({ base, cookies }));
+  } catch (e) { /* caching is best-effort */ }
   return page.url();
 }
 
