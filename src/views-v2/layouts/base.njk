@@ -9,7 +9,7 @@
 {% set showShell = user and not isAuthChallenge %}
 {% set nav = v2nav(user, userPrivileges, currentPath, notificationCounts) if showShell else null %}
 {% set roleLabel = (user.role | replace('_', ' ') | title) if user else '' %}
-{% set pageLabel = title or (nav.crumbs[nav.crumbs.length - 1].label if nav and nav.crumbs.length else schoolAbbreviation) %}
+{% set pageLabel = (title | replace(' - ' ~ schoolName, '') | title) if title else (nav.crumbs[nav.crumbs.length - 1].label if nav and nav.crumbs.length else schoolAbbreviation) %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
