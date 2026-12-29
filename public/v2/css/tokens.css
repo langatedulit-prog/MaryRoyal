@@ -238,6 +238,16 @@
   --color-text-inverse: var(--neutral-950);
   --color-text-placeholder: var(--dark-text-placeholder);
 
+  /* Brighter icon colors for dark mode - icons need higher contrast */
+  --color-icon-primary: var(--dark-text);           /* #F2F5FA - bright white */
+  --color-icon-secondary: var(--dark-text-secondary); /* #C2CCDD - bright gray */
+  --color-icon-muted: var(--brand-200);             /* #C2D4F9 - brand muted for secondary icons */
+  --color-icon-brand: var(--brand-300);             /* #98B5F6 - brand blue */
+  --color-icon-success: var(--green-300);           /* #6EE7A0 - bright green */
+  --color-icon-warning: var(--amber-300);           /* #FBBF24 - bright amber */
+  --color-icon-danger: var(--red-300);              /* #F87171 - bright red */
+  --color-icon-info: var(--brand-200);              /* #C2D4F9 - brand light blue */
+
   --color-brand: var(--brand-600);
   --color-brand-hover: var(--brand-500);
   --color-brand-pressed: var(--brand-400);
@@ -305,6 +315,16 @@
     --color-text-tertiary: var(--dark-text-tertiary);
     --color-text-inverse: var(--neutral-950);
     --color-text-placeholder: var(--dark-text-placeholder);
+
+    /* Brighter icon colors for dark mode */
+    --color-icon-primary: var(--dark-text);
+    --color-icon-secondary: var(--dark-text-secondary);
+    --color-icon-muted: var(--brand-200);
+    --color-icon-brand: var(--brand-300);
+    --color-icon-success: var(--green-300);
+    --color-icon-warning: var(--amber-300);
+    --color-icon-danger: var(--red-300);
+    --color-icon-info: var(--brand-200);
 
     --color-brand: var(--brand-600);
     --color-brand-hover: var(--brand-500);
