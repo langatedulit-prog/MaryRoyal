@@ -14,3 +14,5 @@ One line per completed step (Africa/Nairobi local time). Commit hashes reference
 - 2026-12-29 23:38 - Auth + privacy challenge pages rebuilt natively on the v2 shell (`views-v2/auth`: login, verify-2fa, setup-2fa, privacy, password-reset-result), CSS variables audited against tokens (`scripts/rebuild/audit-css-vars.js`, 0 undefined, 0 raw hex in app.css), login form spinner/OTP/copy/password-toggle bindings added; /login, /privacy, /dashboard verified at 375x667 & 1280x800 with 0 console errors and 0 overflow.
 
 - 2026-12-29 23:58 - All 11 role dashboards rebuilt natively on the v2 shell (`views-v2/dashboard/*`, shared `_parts.njk` macros: hero, stat, tiles, approvals, subjectProgress, leaveRows); every seeded role verified on :3200 at 375x667 (200, overflow 0, 0 console errors) and teacher/director inspected at 1280x800.
+
+- 2026-12-30 00:10 - Created `docs/rebuild/CHECKLIST.md` generator (`scripts/rebuild/build-checklist.js`) tracking all 137 page templates, 138 mutation endpoints and 11 role views; currently 16/137 on v2, remainder fully served by legacy shell in v2 mode.
