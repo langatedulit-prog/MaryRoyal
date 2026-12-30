@@ -27,30 +27,24 @@
   </nav>
 
   {% if not viewTab or viewTab == 'overview' %}
-  <div class="v2-grid v2-grid--3 v2-stat-grid-2" style="margin-top: var(--space-4);">
-    <section class="v2-card v2-card--pad v2-stack" aria-labelledby="total-expected-heading">
-      <h2 class="v2-card__title" id="total-expected-heading">Total expected</h2>
-      <div class="v2-stat v2-stat--brand">
-        <span class="v2-stat__value">{{ totalExpected | currency }}</span>
-      </div>
-      <p class="v2-card__sub">Active grades and terms</p>
+  <div class="v2-fin-summary{% if user.role == 'secretary' %} v2-fin-summary--2{% endif %}">
+    <section class="v2-fin-summary__card v2-fin-summary__card--brand" aria-labelledby="total-expected-heading">
+      <span class="v2-fin-summary__label" id="total-expected-heading">Total expected</span>
+      <span class="v2-fin-summary__meta">Active grades and terms</span>
+      <span class="v2-fin-summary__value">{{ totalExpected | currency }}</span>
     </section>
 
-    <section class="v2-card v2-card--pad v2-stack" aria-labelledby="total-collected-heading">
-      <h2 class="v2-card__title" id="total-collected-heading">Total collected</h2>
-      <div class="v2-stat v2-stat--success">
-        <span class="v2-stat__value">{{ totalCollected | currency }}</span>
-      </div>
-      <p class="v2-card__sub">Verified payments for {{ currentYear }}</p>
+    <section class="v2-fin-summary__card v2-fin-summary__card--success" aria-labelledby="total-collected-heading">
+      <span class="v2-fin-summary__label" id="total-collected-heading">Total collected</span>
+      <span class="v2-fin-summary__meta">Verified payments for {{ currentYear }}</span>
+      <span class="v2-fin-summary__value">{{ totalCollected | currency }}</span>
     </section>
 
     {% if user.role != 'secretary' %}
-    <section class="v2-card v2-card--pad v2-stack" aria-labelledby="outstanding-heading">
-      <h2 class="v2-card__title" id="outstanding-heading">Outstanding balance</h2>
-      <div class="v2-stat v2-stat--danger">
-        <span class="v2-stat__value">{{ totalOutstanding | currency }}</span>
-      </div>
-      <p class="v2-card__sub">Total pending collection</p>
+    <section class="v2-fin-summary__card v2-fin-summary__card--danger" aria-labelledby="outstanding-heading">
+      <span class="v2-fin-summary__label" id="outstanding-heading">Outstanding balance</span>
+      <span class="v2-fin-summary__meta">Total pending collection</span>
+      <span class="v2-fin-summary__value">{{ totalOutstanding | currency }}</span>
     </section>
     {% endif %}
   </div>
@@ -60,30 +54,32 @@
       <h2 class="v2-section-title" id="class-breakdown-heading">Fee Summary by Class</h2>
     </div>
 
-    <div class="v2-only-mobile v2-stack v2-stack--sm">
-      {% for c in classBreakdown %}
-      {% set classExpected = c.total_expected %}
-      {% set classPaid = c.total_paid %}
-      {% set classBalance = classExpected - classPaid %}
-      {% set rate = (classPaid / classExpected * 100) if classExpected > 0 else 0 %}
-      {% set rateBadge = 'danger' %}{% if rate >= 80 %}{% set rateBadge = 'success' %}{% elif rate >= 50 %}{% set rateBadge = 'warning' %}{% endif %}
-      <article class="v2-card v2-panel">
-        <div class="v2-panel__head">
-          <div style="min-width: 0;">
-            <h3 class="v2-card__title"><a href="/finance/class/{{ c.class_id }}" class="v2-panel__link" style="text-decoration: none; color: inherit;">{{ c.class_name }}</a></h3>
-            <p class="v2-panel__sub">{{ c.learner_count }} active learners · {{ c.fee_per_learner | currency }} per learner</p>
-          </div>
-          <span class="v2-badge v2-badge--{{ rateBadge }}">{{ rate | round(1) }}%</span>
-        </div>
-        <dl class="v2-dl">
-          <div><dt>Expected</dt><dd>{{ classExpected | currency }}</dd></div>
-          <div><dt>Collected</dt><dd style="color: var(--color-success-text); font-weight: 600;">{{ classPaid | currency }}</dd></div>
-          <div><dt>Outstanding</dt><dd style="color: {% if classBalance > 0 %}var(--color-danger-text){% else %}var(--color-success-text){% endif %}; font-weight: 600;">{{ (classBalance if classBalance > 0 else 0) | currency }}</dd></div>
-        </dl>
-      </article>
-      {% else %}
-      {{ ui.emptyState('No class fee records', 'No class fee records are available yet.', '', '', 'learners') }}
-      {% endfor %}
+    <div class="v2-only-mobile v2-card v2-card--flush">
+      <div class="v2-fee-rows">
+        {% for c in classBreakdown %}
+        {% set classExpected = c.total_expected %}
+        {% set classPaid = c.total_paid %}
+        {% set classBalance = classExpected - classPaid %}
+        {% set rate = (classPaid / classExpected * 100) if classExpected > 0 else 0 %}
+        {% set rateBadge = 'danger' %}{% if rate >= 80 %}{% set rateBadge = 'success' %}{% else %}{% if rate >= 50 %}{% set rateBadge = 'warning' %}{% endif %}{% endif %}
+        {% set barWidth = rate if rate < 100 else 100 %}
+        {% if barWidth < 0 %}{% set barWidth = 0 %}{% endif %}
+        <a href="/finance/class/{{ c.class_id }}" class="v2-fee-row">
+          <span class="v2-fee-row__head">
+            <span class="v2-fee-row__name">{{ c.class_name }}</span>
+            <span class="v2-badge v2-badge--{{ rateBadge }}">{{ rate | round(1) }}%</span>
+          </span>
+          <span class="v2-fee-row__meta">{{ c.learner_count }} active learners &middot; {{ c.fee_per_learner | currency }} per learner &middot; Expected {{ classExpected | currency }}</span>
+          <span class="v2-progress v2-progress--{{ rateBadge }}" aria-hidden="true"><span style="width: {{ barWidth }}%;"></span></span>
+          <span class="v2-fee-row__amounts">
+            <span class="is-success">Collected {{ classPaid | currency }}</span>
+            <span class="{% if classBalance > 0 %}is-danger{% else %}is-success{% endif %}">Outstanding {{ (classBalance if classBalance > 0 else 0) | currency }}</span>
+          </span>
+        </a>
+        {% else %}
+        <div class="v2-card v2-card--pad">{{ ui.emptyState('No class fee records', 'No class fee records are available yet.', '', '', 'learners') }}</div>
+        {% endfor %}
+      </div>
     </div>
 
     <div class="v2-only-desktop v2-table-wrap">
@@ -129,29 +125,32 @@
       <a href="/finance/payments" class="v2-btn v2-btn--ghost v2-btn--sm">{{ ui.icon('arrow-right', 14) }}<span>View All Payments</span></a>
     </div>
 
-    <div class="v2-only-mobile v2-stack v2-stack--sm">
-      {% for p in recentPayments %}
-      <article class="v2-card v2-panel">
-        <div class="v2-panel__head">
-          <div style="min-width: 0;">
-            <h3 class="v2-card__title">{{ p.learner_name }} <span class="v2-muted">({{ p.admission_no }})</span></h3>
-            <p class="v2-panel__sub">{{ p.class_name }} · {{ p.payment_date | date('short') }}</p>
-          </div>
-          <span class="v2-badge v2-badge--info">{{ p.method | capitalize }}</span>
+    <div class="v2-only-mobile v2-card v2-card--flush">
+      <div class="v2-pay-rows">
+        {% for p in recentPayments %}
+        {% if p.receipt_no %}
+        <a href="/finance/receipts/{{ p.receipt_no }}" class="v2-pay-row">
+        {% else %}
+        <div class="v2-pay-row">
+        {% endif %}
+          <span class="v2-pay-row__icon">{{ ui.icon('receipt', 18) }}</span>
+          <span class="v2-pay-row__main">
+            <span class="v2-pay-row__title">{{ p.learner_name }}</span>
+            <span class="v2-pay-row__meta">{{ p.class_name }} &middot; {{ p.payment_date | date('short') }} &middot; {{ p.method | capitalize }} &middot; Adm {{ p.admission_no }}</span>
+          </span>
+          <span class="v2-pay-row__side">
+            <span class="v2-pay-row__amount">{{ p.amount | currency }}</span>
+            <span class="v2-pay-row__meta">{{ p.receipt_no or 'Pending' }}</span>
+          </span>
+        {% if p.receipt_no %}
+        </a>
+        {% else %}
         </div>
-        <dl class="v2-dl">
-          <div><dt>Amount</dt><dd style="font-weight: 700; color: var(--color-brand-text);">{{ p.amount | currency }}</dd></div>
-          <div><dt>Receipt</dt><dd>{{ p.receipt_no or 'Pending' }}</dd></div>
-        </dl>
-        <div class="v2-actions">
-          {% if p.receipt_no %}
-          <a href="/finance/receipts/{{ p.receipt_no }}" class="v2-btn v2-btn--secondary v2-btn--sm">{{ ui.icon('print', 14) }}<span>Receipt</span></a>
-          {% endif %}
-        </div>
-      </article>
-      {% else %}
-      {{ ui.emptyState('No payments yet', 'No payments have been recorded.', '/finance/payments/record', 'Record Payment', 'fees') }}
-      {% endfor %}
+        {% endif %}
+        {% else %}
+        <div class="v2-card v2-card--pad">{{ ui.emptyState('No payments yet', 'No payments have been recorded.', '/finance/payments/record', 'Record Payment', 'fees') }}</div>
+        {% endfor %}
+      </div>
     </div>
 
     <div class="v2-only-desktop v2-table-wrap">
@@ -229,30 +228,32 @@
       <a href="/finance/payments/record" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('plus', 14) }}<span>Record Payment</span></a>
     </div>
 
-    <div class="v2-only-mobile v2-stack v2-stack--sm">
-      {% for p in payments %}
-      <article class="v2-card v2-panel">
-        <div class="v2-panel__head">
-          <div style="min-width: 0;">
-            <h3 class="v2-card__title">{{ p.learner_name }}</h3>
-            <p class="v2-panel__sub">{{ p.class_name }} · {{ p.payment_date | date('short') }} · Adm {{ p.admission_no }}</p>
-          </div>
-          <span class="v2-badge v2-badge--info">{{ p.method | capitalize }}</span>
+    <div class="v2-only-mobile v2-card v2-card--flush">
+      <div class="v2-pay-rows">
+        {% for p in payments %}
+        {% if p.receipt_no %}
+        <a href="/finance/receipts/{{ p.receipt_no }}" class="v2-pay-row">
+        {% else %}
+        <div class="v2-pay-row">
+        {% endif %}
+          <span class="v2-pay-row__icon">{{ ui.icon('receipt', 18) }}</span>
+          <span class="v2-pay-row__main">
+            <span class="v2-pay-row__title">{{ p.learner_name }}</span>
+            <span class="v2-pay-row__meta">{{ p.class_name }} &middot; {{ p.payment_date | date('short') }} &middot; {{ p.method | capitalize }} &middot; Adm {{ p.admission_no }}{% if p.received_by_name %} &middot; {{ p.received_by_name }}{% endif %}</span>
+          </span>
+          <span class="v2-pay-row__side">
+            <span class="v2-pay-row__amount">{{ p.amount | currency }}</span>
+            <span class="v2-pay-row__meta">{{ p.receipt_no or 'N/A' }}</span>
+          </span>
+        {% if p.receipt_no %}
+        </a>
+        {% else %}
         </div>
-        <dl class="v2-dl">
-          <div><dt>Receipt</dt><dd>{{ p.receipt_no or 'N/A' }}</dd></div>
-          <div><dt>Amount</dt><dd style="font-weight: 700; color: var(--color-brand-text);">{{ p.amount | currency }}</dd></div>
-          <div><dt>Received by</dt><dd>{{ p.received_by_name or 'System' }}</dd></div>
-        </dl>
-        <div class="v2-actions">
-          {% if p.receipt_no %}
-          <a href="/finance/receipts/{{ p.receipt_no }}" class="v2-btn v2-btn--secondary v2-btn--sm">{{ ui.icon('print', 14) }}<span>Receipt</span></a>
-          {% endif %}
-        </div>
-      </article>
-      {% else %}
-      {{ ui.emptyState('No payments found', 'No payments match your search criteria.', '/finance/payments', 'Clear filters', 'filter') }}
-      {% endfor %}
+        {% endif %}
+        {% else %}
+        <div class="v2-card v2-card--pad">{{ ui.emptyState('No payments found', 'No payments match your search criteria.', '/finance/payments', 'Clear filters', 'filter') }}</div>
+        {% endfor %}
+      </div>
     </div>
 
     <div class="v2-only-desktop v2-table-wrap">

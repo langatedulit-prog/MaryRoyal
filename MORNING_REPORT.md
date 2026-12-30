@@ -1,8 +1,8 @@
 # Mary Royal School — Frontend Rebuild Morning Report
 
 **Date:** 2026-12-30  
-**Branch:** `frontend-rebuild` (commit `ac7534e`)  
-**Status:** Phase 7 complete — 85/137 templates on v2 (62%)
+**Branch:** `frontend-rebuild`  
+**Status:** Phase 7 complete + mobile UX repair pass — 85/137 templates on v2 (62%)
 
 ---
 
@@ -115,6 +115,25 @@ To revert to legacy frontend:
 - `docs/rebuild/ISSUES.md` — 9 resolved, 0 blocking
 - `docs/rebuild/SCREENSHOTS/` — Before/after at both viewports
 - `docs/rebuild/PROGRESS.md` — Step-by-step commit history
+
+---
+
+## Mobile UX Repair Pass (Post-Phase 7)
+
+After the rebuild, user-reported mobile defects and the `/curriculum` 500 (`unknown block tag: endfor`) were fixed without changing routes, queries, permissions, form fields or server-passed variables:
+
+| Area | Fix |
+|------|-----|
+| **`/curriculum` 500** | Removed unsupported macro nesting from the template; extracted card and table-row markup into `curriculum/partials/card.njk` and `table-row.njk`. Page renders 200 with 0 overflow / 0 errors. |
+| **`/learners` mobile rows** | Fixed mojibake (`Â·` → `·`); tapping a learner row opens `/learners/<id>` cleanly with no garbled initials/admission text. |
+| **`/learners/<id>` profile** | Rebuilt as a native v2 mobile profile using existing profile data and actions. |
+| **CSS grid system (`app.css`)** | `.v2-grid--2/3/4` now collapse to a single column on mobile and only expand at ≥768px (2-col) / ≥1024px (full desktop columns). Added `.v2-grid > * { min-width: 0 }` and `.v2-card { min-width: 0 }`. Added missing `.v2-tabs` / `.v2-tab` styles, wrapping subnav chips, compact empty states, and profile-hero / finance summary / fee-row / payment-row / exam-tool components. |
+| **Director dashboard** | Compact 2-col stat grid at mobile, wrapping subnav chips and tightened decision-queue panels. Recent system activity now renders only the 3 latest items. |
+| **`/exams` director dashboard** | Added a director-only assessment overview built solely from existing template data (`exams`, `classes`, `subjects`, `markTargetGroups`): stat cards (sessions, marks recorded, classes, learning areas), marks-entry readiness, quick tools and white hero CTAs; existing exam list and teacher flows unchanged. |
+| **`/finance` mobile** | Replaced 3-column top stat cards with a compact stacked summary strip (label + meta + value, success/danger accent) so currency never wraps; fee summary by class is now compact scrollable rows with progress bars; recent payments / payments list use compact icon rows with receipt links; tabs are styled. |
+| **`/staff/<id>` profile** | Strong blue gradient profile hero with white primary action, translucent secondary action (shaded buttons), wrapping long names/badges, and username rendered in a normal `code.v2-code` chip instead of the letter-spaced OTP style. Contact/statutory cards stack on mobile and use brand-accent headers. |
+
+**Verification:** All pages below return **200 OK**, **0 horizontal overflow**, **0 console errors** at 375×667 and 1280×800 in both light and dark themes: `/dashboard`, `/exams`, `/finance`, `/learners`, `/learners/<id>` (tap-through verified), `/staff/<id>`, `/curriculum`. CSS audit passes (`All CSS variables resolve against tokens.css`).
 
 ---
 
