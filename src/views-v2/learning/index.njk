@@ -1,0 +1,88 @@
+{% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
+
+{% block title %}E-learning - {{ schoolName }}{% endblock %}
+
+{% block content %}
+<div class="v2-stack v2-stack--lg">
+  <header class="v2-page-head">
+    <div class="v2-page-head__copy">
+      <p class="v2-eyebrow">E-learning</p>
+      <h1 class="v2-page-title">E-learning</h1>
+      <p class="v2-page-sub">A clear view of courses, assignments and live lessons. Choose an area to continue.</p>
+    </div>
+  </header>
+
+  <section class="v2-stat-grid-2" aria-label="Learning overview" style="margin-bottom: var(--space-4);">
+    {% for module in modules %}
+    <a href="{{ module.href }}" class="v2-card v2-card--pad v2-stack" style="text-decoration: none; color: inherit;">
+      <div class="v2-row" style="gap: var(--space-3); align-items: center;">
+        <span class="v2-muted" style="font-size: 1.5rem; flex-shrink: 0;">{{ ui.icon(module.icon, 22) }}</span>
+        <div style="min-width: 0;">
+          <div class="v2-stat v2-stat--brand" style="margin-bottom: 2px;">
+            <span class="v2-stat__value">{{ module.total }}</span>
+          </div>
+          <div class="v2-small v2-muted">{{ module.totalLabel }}{% if module.secondary %} · {{ module.secondary.value }} {{ module.secondary.label }}{% endif %}</div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </section>
+
+  <section class="v2-stack" aria-label="E-learning areas" style="gap: var(--space-3);">
+    {% for module in modules %}
+    <article class="v2-card v2-panel">
+      <div class="v2-panel__head">
+        <div style="min-width: 0;">
+          <span class="v2-muted" style="font-size: 1.5rem;">{{ ui.icon(module.icon, 24) }}</span>
+          <h3 class="v2-card__title">{{ module.title }}</h3>
+          <p class="v2-panel__sub">{{ module.description }}</p>
+        </div>
+      </div>
+      <div class="v2-card__body" style="padding: var(--space-4) 0 0; font-size: var(--text-sm);">
+        {% if module.items.length %}
+        <ul class="v2-stack v2-stack--sm" style="margin: 0; padding: 0; list-style: none;">
+          {% for item in module.items %}
+          {% if loop.index <= 3 %}
+          <li style="padding: var(--space-2) 0; border-top: 1px solid var(--color-border);">
+            <div class="v2-row" style="gap: var(--space-2); align-items: flex-start; margin-bottom: var(--space-1);">
+              {% if item.href %}
+              <a href="{{ item.href }}" class="v2-strong" style="text-decoration: none; color: inherit; flex: 1; min-width: 0;">{{ item.title }}</a>
+              {% else %}
+              <strong style="flex: 1; min-width: 0;">{{ item.title }}</strong>
+              {% endif %}
+              {% if item.status %}
+              <span class="v2-badge v2-badge--{{ 'success' if item.status in ['Live now', 'completed'] else ('warning' if 'awaiting' in item.status or 'pending' in item.status else 'info') }}">{{ item.status | replace('_', ' ') | title }}</span>
+              {% endif %}
+            </div>
+            {% if item.detail %}<small class="v2-muted">{{ item.detail }}</small>{% endif %}
+            {% if item.dueAt %}<small class="v2-muted">Due {{ item.dueAt | dateTime }}</small>{% endif %}
+            {% if item.progress !== null and item.progress !== undefined %}
+            <div class="v2-progress" role="progressbar" aria-label="{{ item.title }} progress" aria-valuenow="{{ item.progress }}" aria-valuemin="0" aria-valuemax="100" style="margin-top: var(--space-2);">
+              <span style="width: {{ item.progress }}%; {% if item.progress >= 100 %}background: var(--color-success);{% elif item.progress == 0 %}background: var(--color-border);{% else %}background: var(--color-brand);{% endif %}"></span>
+            </div>
+            <small class="v2-muted">{{ item.progressLabel }}</small>
+            {% endif %}
+          </li>
+          {% endif %}
+          {% endfor %}
+        </ul>
+        {% if module.items.length > 3 %}
+        <p class="v2-small v2-muted" style="margin-top: var(--space-2);">And {{ module.items.length - 3 }} more item{% if module.items.length - 3 > 1 %}s{% endif %}...</p>
+        {% endif %}
+        {% else %}
+        <p class="v2-small v2-muted" style="text-align: center; padding: var(--space-4);">{{ module.emptyMessage or 'Nothing to show yet. New activity will appear here.' }}</p>
+        {% endif %}
+      </div>
+      <div class="v2-actions" style="margin-top: var(--space-3);">
+        <a href="{{ module.href }}" class="v2-btn v2-btn--primary v2-btn--sm">{{ module.action }}</a>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/learning-hub-preview.min.js?v={{ assetVersion }}" defer></script>
+{% endblock %}

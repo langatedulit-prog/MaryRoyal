@@ -1,0 +1,236 @@
+{% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
+
+{% block title %}{{ title }} - {{ schoolName }}{% endblock %}
+
+{% block content %}
+<div class="v2-stack v2-stack--lg">
+  <header class="v2-page-head">
+    <div class="v2-page-head__copy">
+      <a href="/curriculum" class="v2-panel__link" style="margin-bottom: var(--space-2);">{{ ui.icon('arrow-left', 15) }}<span>Curriculum sources</span></a>
+      <p class="v2-eyebrow">Curriculum assistant</p>
+      <h1 class="v2-page-title">Curriculum assistant</h1>
+      <p class="v2-page-sub">Choose a grade, subject, term, week, and lesson to view one complete lesson at a time.</p>
+    </div>
+    <div class="v2-page-head__actions">
+      {% if canUploadCsv %}
+      <a href="/curriculum/upload-scheme" class="v2-btn v2-btn--primary">{{ ui.icon('upload', 18) }}<span>Manage grade CSVs</span></a>
+      {% endif %}
+      {% if canUpload %}
+      <a href="/curriculum/upload" class="v2-btn v2-btn--outline">{{ ui.icon('upload', 18) }}<span>Upload curriculum design</span></a>
+      <a href="/schemes/documents/upload" class="v2-btn v2-btn--outline">{{ ui.icon('file', 18) }}<span>Upload scheme PDF</span></a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if imported %}
+  <div class="v2-alert v2-alert--success" role="status" style="margin-bottom: var(--space-4);">
+    {{ ui.icon('success', 18) }}
+    <div>Imported {{ imported }} lesson entries. The scheme is now available to teaching staff.</div>
+  </div>
+  {% endif %}
+
+  {% if not selectedScheme %}
+  <section class="v2-card v2-stack" aria-labelledby="no-scheme-heading">
+    <div class="v2-card__body" style="text-align: center; padding: var(--space-8) var(--space-4);">
+      <span class="v2-empty__icon">{{ ui.icon('curriculum', 26) }}</span>
+      <h2 class="v2-empty__title">No scheme has been added yet</h2>
+      <p class="v2-empty__copy">Authorized school leaders can upload a validated CSV scheme. Teachers and school leaders can browse and search it after approval.</p>
+      {% if canUploadCsv %}
+      <a href="/curriculum/upload-scheme" class="v2-btn v2-btn--primary" style="margin-top: var(--space-3);">{{ ui.icon('upload', 18) }}<span>Manage grade CSVs</span></a>
+      {% endif %}
+      {% if canUpload %}
+      <div class="v2-actions" style="margin-top: var(--space-3); justify-content: center;">
+        <a href="/schemes/documents/upload" class="v2-btn v2-btn--outline">{{ ui.icon('file', 18) }}<span>Upload scheme PDF</span></a>
+        <a href="/curriculum/upload" class="v2-btn v2-btn--outline">{{ ui.icon('upload', 18) }}<span>Upload curriculum design</span></a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% else %}
+  {% set selectedGradeLabel = selectedScheme.grade | gradeLabel %}
+  <section class="v2-card v2-stack" aria-labelledby="scheme-title" style="margin-bottom: var(--space-4);">
+    <div class="v2-section-head">
+      <div>
+        <span class="v2-badge v2-badge--info">{{ selectedGradeLabel }}</span>
+        <h2 class="v2-section-title" id="scheme-title">{{ selectedScheme.subject }}</h2>
+        <p class="v2-section-note">{{ selectedScheme.year }} curriculum · {{ schemeStats.lessons }} lesson entries across {{ termCount }} terms</p>
+        {% if selectedScheme.grade == 0 %}<p class="v2-small v2-muted" style="margin-top: var(--space-1);">This shared Early Years curriculum group covers Playgroup (PG), PP1 and PP2.</p>{% endif %}
+      </div>
+      {% if canDownloadCsv or canUploadCsv %}
+      <div class="v2-actions">
+        {% if canDownloadCsv %}
+        <a href="/curriculum/grade-csv?grade_year={{ selectedScheme.grade }}:{{ selectedScheme.year }}" class="v2-btn v2-btn--outline">{{ ui.icon('download', 16) }}<span>Download current grade CSV</span></a>
+        {% endif %}
+        {% if canUploadCsv %}<a href="/curriculum/upload-scheme" class="v2-btn v2-btn--primary">{{ ui.icon('upload', 16) }}<span>Upload revised CSV</span></a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if canReviewPending and selectedScheme.status == 'pending_approval' %}
+  <div class="v2-alert v2-alert--warning" role="status" style="margin-bottom: var(--space-4);">
+    {{ ui.icon('warning', 18) }}
+    <div><strong>Pending approval</strong> · hidden from teaching staff. <a href="/curriculum/{{ selectedScheme.source_id }}/review" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('eye', 14) }}<span>Review curriculum</span></a></div>
+  </div>
+  {% endif %}
+
+  {% if canManageApproval and selectedScheme.status != 'active' %}
+  <section class="v2-card v2-stack" aria-labelledby="approval-heading" style="margin-bottom: var(--space-4);">
+    <div class="v2-section-head">
+      <h2 class="v2-section-title" id="approval-heading">{{ selectedGradeLabel }} · {{ selectedScheme.subject }}</h2>
+    </div>
+    {% if subjectApproval %}
+    <p class="v2-card__sub">Teaching staff can use this curriculum.</p>
+    <form method="POST" action="/curriculum/{{ selectedScheme.grade }}/{{ selectedScheme.subject | urlencode }}/withdraw-approval" class="v2-form" style="display: inline; margin-top: var(--space-3);">
+      <button type="submit" class="v2-btn v2-btn--outline v2-btn--sm">{{ ui.icon('arrow-left', 14) }}<span>Withdraw approval</span></button>
+    </form>
+    {% else %}
+    <p class="v2-card__sub">Approve this curriculum to make it available for teaching.</p>
+    <form method="POST" action="/curriculum/{{ selectedScheme.grade }}/{{ selectedScheme.subject | urlencode }}/approve" class="v2-form" style="display: inline; margin-top: var(--space-3);">
+      <button type="submit" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('check', 14) }}<span>Approve curriculum</span></button>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="v2-card v2-stack" aria-labelledby="assistant-picker-heading">
+    <div class="v2-section-head">
+      <h2 class="v2-section-title" id="assistant-picker-heading">Lesson Picker</h2>
+    </div>
+
+    <form id="assistant-picker" method="GET" action="/curriculum/assistant" class="v2-form" style="margin-top: var(--space-3);">
+      <div class="v2-form-grid">
+        <div class="v2-field">
+          <label class="v2-label" for="grade">Grade</label>
+          <select id="grade" name="grade" class="v2-select" required>
+            <option value="">Select grade</option>
+            {% for grade in [0,1,2,3,4,5,6,7,8,9] %}
+            <option value="{{ grade }}" {% if gradeFilter == grade %}selected{% endif %}>{{ 'PP1 / PP2' if grade == 0 else 'Grade ' + grade }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="v2-field">
+          <label class="v2-label" for="subject">Subject</label>
+          <select id="subject" name="subject" class="v2-select" required>
+            <option value="">Select subject</option>
+            {% for subject in subjects %}
+            <option value="{{ subject.id }}" {% if subjectFilter == subject.id %}selected{% endif %}>{{ subject.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="v2-field">
+          <label class="v2-label" for="term">Term</label>
+          <select id="term" name="term" class="v2-select" required>
+            <option value="">All terms</option>
+            <option value="1" {% if termFilter == '1' %}selected{% endif %}>Term 1</option>
+            <option value="2" {% if termFilter == '2' %}selected{% endif %}>Term 2</option>
+            <option value="3" {% if termFilter == '3' %}selected{% endif %}>Term 3</option>
+          </select>
+        </div>
+        <div class="v2-field">
+          <label class="v2-label" for="week">Week</label>
+          <select id="week" name="week" class="v2-select" required>
+            <option value="">All weeks</option>
+            {% for week in [1,2,3,4,5,6,7,8,9,10,11,12] %}
+            <option value="{{ week }}" {% if weekFilter == week %}selected{% endif %}>Week {{ week }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="v2-actions" style="margin-top: var(--space-3);">
+        <button type="submit" class="v2-btn v2-btn--primary">{{ ui.icon('search', 18) }}<span>Find lesson</span></button>
+      </div>
+    </form>
+
+    {% if lessons and lessons.length %}
+    <section class="v2-stack" aria-labelledby="lessons-heading" style="margin-top: var(--space-4); gap: var(--space-3);">
+      <h2 class="v2-section-title" id="lessons-heading">Lessons</h2>
+      <div class="v2-only-mobile v2-stack v2-stack--sm">
+        {% for lesson in lessons %}
+        <article class="v2-card v2-panel">
+          <div class="v2-panel__head">
+            <div style="min-width: 0;">
+              <h3 class="v2-card__title">Week {{ lesson.week }}, Lesson {{ lesson.lesson_no }}: {{ lesson.title }}</h3>
+              <p class="v2-panel__sub">{{ lesson.strand }} / {{ lesson.sub_strand }}</p>
+            </div>
+          </div>
+          <p class="v2-small v2-muted" style="margin-top: var(--space-2);">{{ lesson.objective }}</p>
+          <div class="v2-actions v2-actions--end" style="margin-top: var(--space-2);">
+            <a href="/curriculum/assistant?grade={{ gradeFilter }}&subject={{ subjectFilter }}&term={{ termFilter }}&week={{ weekFilter }}&lesson={{ lesson.id }}/view" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('eye', 14) }}<span>View</span></a>
+            <a href="/curriculum/assistant?grade={{ gradeFilter }}&subject={{ subjectFilter }}&term={{ termFilter }}&week={{ weekFilter }}&lesson={{ lesson.id }}/download.docx" class="v2-btn v2-btn--secondary v2-btn--sm" download>{{ ui.icon('download', 14) }}<span>Download</span></a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="v2-only-desktop v2-table-wrap">
+        <table class="v2-table">
+          <thead>
+            <tr>
+              <th scope="col">Week</th>
+              <th scope="col">Lesson</th>
+              <th scope="col">Title</th>
+              <th scope="col">Strand / Sub-strand</th>
+              <th scope="col" class="is-num">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for lesson in lessons %}
+            <tr>
+              <td data-label="Week">Week {{ lesson.week }}</td>
+              <td data-label="Lesson">Lesson {{ lesson.lesson_no }}</td>
+              <td data-label="Title"><strong>{{ lesson.title }}</strong></td>
+              <td data-label="Strand">{{ lesson.strand }} / {{ lesson.sub_strand }}</td>
+              <td class="is-num">
+                <div class="v2-actions v2-actions--end">
+                  <a href="/curriculum/assistant?grade={{ gradeFilter }}&subject={{ subjectFilter }}&term={{ termFilter }}&week={{ weekFilter }}&lesson={{ lesson.id }}/view" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('eye', 14) }}<span>View</span></a>
+                  <a href="/curriculum/assistant?grade={{ gradeFilter }}&subject={{ subjectFilter }}&term={{ termFilter }}&week={{ weekFilter }}&lesson={{ lesson.id }}/download.docx" class="v2-btn v2-btn--secondary v2-btn--sm" download>{{ ui.icon('download', 14) }}<span>Download</span></a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% else %}
+    <div class="v2-empty v2-empty--inline" style="margin-top: var(--space-4);">
+      <span class="v2-empty__icon">{{ ui.icon('book', 22) }}</span>
+      <p class="v2-empty__title">No lessons found</p>
+      <p class="v2-empty__copy">No lessons match the current filter. Try adjusting your search criteria.</p>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var picker = document.getElementById('assistant-picker');
+    var grade = document.getElementById('grade');
+    var subject = document.getElementById('subject');
+    if (!picker || !grade || !subject) return;
+
+    function syncSubjects() {
+      var available = [];
+      Array.prototype.forEach.call(subject.options, function (option) {
+        option.hidden = option.dataset.grade !== grade.value;
+        option.disabled = option.hidden;
+        if (!option.hidden) available.push(option);
+      });
+      if (!available.some(function (option) { return option.value === subject.value; })) {
+        subject.value = available.length ? available[0].value : '';
+      }
+      return available.length > 0;
+    }
+    syncSubjects();
+    grade.addEventListener('change', function () {
+      if (syncSubjects()) picker.requestSubmit();
+    });
+    subject.addEventListener('change', function () { picker.requestSubmit(); });
+  })();
+</script>
+{% endblock %}

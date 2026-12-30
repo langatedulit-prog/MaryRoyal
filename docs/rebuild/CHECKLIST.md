@@ -1,8 +1,8 @@
 # Rebuild checklist — every page, form, action and role view
 
-_Generated 2026-12-29 by `scripts/rebuild/build-checklist.js`. Regenerate after each batch._
+_Generated 2026-12-30 by `scripts/rebuild/build-checklist.js`. Regenerate after each batch._
 
-**Progress: 82 / 137 page templates rebuilt on the v2 shell.** Unrebuilt templates render through the v1-compatible legacy shell (`views-v2/layouts/base-legacy.njk`) in v2 mode, so every route stays reachable with zero functional loss while the rebuild continues.
+**Progress: 85 / 137 page templates rebuilt on the v2 shell.** Unrebuilt templates render through the v1-compatible legacy shell (`views-v2/layouts/base-legacy.njk`) in v2 mode, so every route stays reachable with zero functional loss while the rebuild continues.
 
 Status legend: **v2** = native v2 template in `src/views-v2/` (shell, tokens, sprite icons, keyboard + 44px targets); **legacy** = still rendered through the legacy shell in v2 mode (queued, gap tracked below).
 
@@ -16,7 +16,7 @@ Status legend: **v2** = native v2 template in `src/views-v2/` (shell, tokens, sp
 | auth | 7 / 7 |
 | classes | 3 / 3 |
 | complaints | 2 / 2 |
-| curriculum | 1 / 16 |
+| curriculum | 2 / 16 |
 | dashboard | 11 / 12 |
 | dev | 2 / 2 |
 | diary | 4 / 5 |
@@ -24,7 +24,7 @@ Status legend: **v2** = native v2 template in `src/views-v2/` (shell, tokens, sp
 | feedback | 2 / 2 |
 | finance | 6 / 7 |
 | learners | 7 / 8 |
-| learning | 0 / 15 |
+| learning | 1 / 15 |
 | leave | 2 / 2 |
 | lesson-plans | 3 / 11 |
 | library | 1 / 2 |
@@ -35,7 +35,7 @@ Status legend: **v2** = native v2 template in `src/views-v2/` (shell, tokens, sp
 | staff | 4 / 4 |
 | support | 0 / 1 |
 | timetable | 1 / 1 |
-| welfare | 1 / 5 |
+| welfare | 2 / 5 |
 
 ## Pages by area
 
@@ -100,7 +100,7 @@ Status legend: **v2** = native v2 template in `src/views-v2/` (shell, tokens, sp
 | `curriculum/_lesson-card.njk` | 155 | — | session/auth | legacy |
 | `curriculum/_pdf-viewer.njk` | 7 | — | session/auth | legacy |
 | `curriculum/archive.njk` | 42 | `GET /:sourceId/pdf` (curriculum)<br>`GET /archive` (curriculum) | PROGRESS_ROLES, UPLOAD_ROLES, LESSON_EDIT_ROLES, DELIVERY_ROLES, REVIEW_ROLES, VERIFY_ROLES, developer, head_teacher, teacher, senior_teacher, head_teacher, developer, teacher, senior_teacher, head_teacher, developer, deputy, director, head_teacher, developer, director, deputy, director | legacy |
-| `curriculum/assistant.njk` | 530 | `GET /:sourceId/pdf` (curriculum)<br>`GET /assistant` (curriculum)<br>`GET /items` (curriculum) | PROGRESS_ROLES, UPLOAD_ROLES, LESSON_EDIT_ROLES, DELIVERY_ROLES, REVIEW_ROLES, VERIFY_ROLES, developer, head_teacher, teacher, senior_teacher, head_teacher, developer, teacher, senior_teacher, head_teacher, developer, deputy, director, head_teacher, developer, director, deputy, director | legacy |
+| `curriculum/assistant.njk` | 530 | `GET /:sourceId/pdf` (curriculum)<br>`GET /assistant` (curriculum)<br>`GET /items` (curriculum) | PROGRESS_ROLES, UPLOAD_ROLES, LESSON_EDIT_ROLES, DELIVERY_ROLES, REVIEW_ROLES, VERIFY_ROLES, developer, head_teacher, teacher, senior_teacher, head_teacher, developer, teacher, senior_teacher, head_teacher, developer, deputy, director, head_teacher, developer, director, deputy, director | **v2** |
 | `curriculum/chunk-results.njk` | 41 | `GET /:sourceId/pdf` (curriculum)<br>`GET /chunks/search` (curriculum) | PROGRESS_ROLES, UPLOAD_ROLES, LESSON_EDIT_ROLES, DELIVERY_ROLES, REVIEW_ROLES, VERIFY_ROLES, developer, head_teacher, teacher, senior_teacher, head_teacher, developer, teacher, senior_teacher, head_teacher, developer, deputy, director, head_teacher, developer, director, deputy, director | legacy |
 | `curriculum/coverage.njk` | 99 | `GET /:sourceId/pdf` (curriculum)<br>`GET /coverage/:classId` (curriculum) | PROGRESS_ROLES, UPLOAD_ROLES, LESSON_EDIT_ROLES, DELIVERY_ROLES, REVIEW_ROLES, VERIFY_ROLES, developer, head_teacher, teacher, senior_teacher, head_teacher, developer, teacher, senior_teacher, head_teacher, developer, deputy, director, head_teacher, developer, director, deputy, director | legacy |
 | `curriculum/dashboard.njk` | 199 | `GET /:sourceId/pdf` (curriculum)<br>`GET /dashboard` (curriculum) | PROGRESS_ROLES, UPLOAD_ROLES, LESSON_EDIT_ROLES, DELIVERY_ROLES, REVIEW_ROLES, VERIFY_ROLES, developer, head_teacher, teacher, senior_teacher, head_teacher, developer, teacher, senior_teacher, head_teacher, developer, deputy, director, head_teacher, developer, director, deputy, director | legacy |
@@ -207,7 +207,7 @@ Status legend: **v2** = native v2 template in `src/views-v2/` (shell, tokens, sp
 | `learning/course-form.njk` | 53 | `GET /courses/new` (learning-courses)<br>`GET /courses/:id/edit` (learning-courses) | AUTHOR_ROLES | legacy |
 | `learning/course-manage.njk` | 20 | `GET /courses/manage` (learning-courses) | AUTHOR_ROLES | legacy |
 | `learning/courses.njk` | 112 | `GET /courses` (learning-courses) | session/auth | legacy |
-| `learning/index.njk` | 77 | `GET /` (learning) | session/auth | legacy |
+| `learning/index.njk` | 77 | `GET /` (learning) | session/auth | **v2** |
 | `learning/lesson.njk` | 19 | `GET /courses/:courseId/lessons/:lessonId` (learning-courses) | session/auth | legacy |
 | `learning/live-room.njk` | 94 | `GET /:id` (live-classrooms) | HOST_ROLES, learner | legacy |
 | `learning/live.njk` | 95 | — | session/auth | legacy |
@@ -302,7 +302,7 @@ Status legend: **v2** = native v2 template in `src/views-v2/` (shell, tokens, sp
 |---|---:|---|---|---|
 | `welfare/approvals.njk` | 140 | `GET /approvals` (welfare) | session/auth | legacy |
 | `welfare/index.njk` | 292 | `GET /` (welfare) | director | **v2** |
-| `welfare/member.njk` | 258 | `GET /member` (welfare) | MEMBER_ROLES | legacy |
+| `welfare/member.njk` | 258 | `GET /member` (welfare) | MEMBER_ROLES | **v2** |
 | `welfare/record.njk` | 66 | `GET /record` (welfare) | session/auth | legacy |
 | `welfare/settings.njk` | 84 | `GET /settings` (welfare) | director | legacy |
 
@@ -469,5 +469,5 @@ All 138 non-GET endpoints found in the inventory are preserved verbatim: same UR
 
 ## Known gaps (updated continuously — see also ISSUES.md and MORNING_REPORT.md)
 
-- 55 page templates are still on the legacy shell in v2 mode (listed as `legacy` above); each remains fully functional and is being rebuilt area by area.
+- 52 page templates are still on the legacy shell in v2 mode (listed as `legacy` above); each remains fully functional and is being rebuilt area by area.
 - Legacy E2E/design-assertion tests target old classes/icons; they are expected to be updated in Phase 6 (see ISSUES.md).

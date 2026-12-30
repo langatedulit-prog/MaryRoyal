@@ -6,7 +6,7 @@
 #}
 
 {% macro icon(name, size=20, cls='') -%}
-<svg class="v2-icon {{ cls }}" width="{{ size }}" height="{{ size }}" aria-hidden="true" focusable="false"><use href="/static/v2/icons.svg#i-{{ name or 'file' }}"></use></svg>
+<svg class="v2-icon {{ cls }}" width="{{ size }}" height="{{ size }}" aria-hidden="true" focusable="false"><use href="/static/v2/icons.svg#i-{{ name or 'file' }}" style="fill: currentColor;"></use></svg>
 {%- endmacro %}
 
 {% macro avatar(name, size='md', cls='') -%}

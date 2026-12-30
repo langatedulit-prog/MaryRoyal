@@ -120,6 +120,7 @@
   --color-accent-strong: var(--warm-600);
   --color-accent-text: var(--warm-700);
   --color-accent-soft: var(--warm-100);
+  --color-accent-border: var(--warm-200);
   --color-accent-on-brand: var(--warm-300);
 
   --color-success: var(--green-600);
@@ -263,6 +264,7 @@
   --color-accent-strong: var(--warm-300);
   --color-accent-text: var(--warm-300);
   --color-accent-soft: var(--dark-warning-soft);
+  --color-accent-border: var(--dark-warning-border);
   --color-accent-on-brand: var(--warm-300);
 
   --color-success: var(--green-300);
@@ -341,6 +343,7 @@
     --color-accent-strong: var(--warm-300);
     --color-accent-text: var(--warm-300);
     --color-accent-soft: var(--dark-warning-soft);
+    --color-accent-border: var(--dark-warning-border);
     --color-accent-on-brand: var(--warm-300);
 
     --color-success: var(--green-300);

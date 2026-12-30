@@ -9,8 +9,7 @@
     <div class="v2-page-head__copy">
       <p class="v2-eyebrow">Curriculum</p>
       <h1 class="v2-page-title">{{ ui.icon('curriculum', 22) }} Curriculum designs</h1>
-      <p class="v2-page-sub">Uploaded curriculum documents, approved scheme data and review status.</p>
-    </div>
+      <p class="v2-page-sub">Uploaded curriculum documents, approved scheme data and review status.</    </div>
     <div class="v2-page-head__actions">
       <a href="/curriculum/assistant" class="v2-btn v2-btn--primary">{{ ui.icon('sparkle', 18) }}<span>Curriculum Assistant</span></a>
       <a href="/curriculum/assistant?term=1" class="v2-btn v2-btn--secondary">{{ ui.icon('calendar', 18) }}<span>Browse lessons by week</span></a>
@@ -121,7 +120,6 @@
           {% endif %}
         </div>
       </article>
-      {% endif %}
       {% endfor %}
     </div>
 
@@ -164,7 +162,7 @@
                 {% endif %}
               </div>
               {% if s.processing_status == 'failed' %}
-              <div class="v2-alert v2-alert--danger" style="margin-top: var(--space-1);">{{ ui.icon('x', 14) }}<span>Processing failed</span></div>
+              <div class="v2-alert v2-alert--danger" style="margin-top: var(--space-2);">{{ ui.icon('x', 16) }}<span>Processing failed</span></div>
               {% endif %}
             </td>
             <td class="is-num" data-label="Actions">
@@ -194,7 +192,6 @@
                 <form action="/curriculum/{{ s.id }}/extract" method="POST" class="v2-form" style="display: inline;">
                   <button type="submit" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('sparkle', 14) }}<span>Extract</span></button>
                 </form>
-                {% endif %}
                 {% endif %}
               </div>
             </td>

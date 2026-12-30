@@ -20,17 +20,17 @@
   </header>
 
   {% if isTeacher %}
-  <section class="v2-card v2-stack" aria-labelledby="completed-curriculum-title" style="margin-bottom: var(--space-5);">
+  <section class="v2-card v2-stack" aria-labelledby="completed-curriculum-title" style="margin-bottom: var(--space-4);">
     <div class="v2-section-head">
-      <div>
-        <div class="v2-row" style="gap: var(--space-2); margin-bottom: var(--space-1);">
-          <span class="v2-muted" style="font-size: 1.25rem;">{{ ui.icon('curriculum', 20) }}</span>
-          <div>
+      <div class="v2-row" style="gap: var(--space-2); margin-bottom: var(--space-1);">
+        <span class="v2-muted" style="font-size: 1.25rem;">{{ ui.icon('curriculum', 20) }}</span>
+        <div>
+          <div class="v2-row" style="gap: var(--space-2); margin-bottom: var(--space-1);">
             <h2 class="v2-card__title" id="completed-curriculum-title">Completed curriculum lessons</h2>
             <span class="v2-badge v2-badge--info">{{ completedCurriculumLessons.length }} completed</span>
           </div>
+          <p class="v2-card__sub">Open a lesson plan or download a copy for your records.</p>
         </div>
-        <p class="v2-card__sub">Open a lesson plan or download a copy for your records.</p>
       </div>
       <a href="/curriculum/assistant" class="v2-btn v2-btn--secondary v2-btn--sm">{{ ui.icon('curriculum', 14) }}<span>Open Curriculum Assistant</span></a>
     </div>
