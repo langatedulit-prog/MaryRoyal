@@ -42,7 +42,7 @@
             <h3 class="v2-card__title">{{ exam.name }}</h3>
             <p class="v2-panel__sub">Term {{ exam.term }}, {{ exam.year }} · {{ exam.mark_count }} marks recorded</p>
           </div>
-          <span class="v2-badge v2-badge--{{ 'success' if exam.status == 'active' else 'danger' if exam.status == 'closed' else 'warning' }}">{{ exam.status | capitalize }}</span>
+          <span class="v2-badge v2-badge--{{ 'success' if exam.status == 'active' else ('danger' if exam.status == 'closed' else 'warning') }}">{{ exam.status | capitalize }}</span>
         </div>
         <dl class="v2-dl">
           <div><dt>Grade average</dt><dd>{% if exam.average_score == null %}—{% else %}{{ exam.average_score }}{% endif %}</dd></div>
@@ -90,7 +90,7 @@
           <tr>
             <td style="font-weight: 600;">{{ exam.name }}</td>
             <td>Term {{ exam.term }}, {{ exam.year }}</td>
-            <td><span class="v2-badge v2-badge--{{ 'success' if exam.status == 'active' else 'danger' if exam.status == 'closed' else 'warning' }}">{{ exam.status | capitalize }}</span></td>
+            <td><span class="v2-badge v2-badge--{{ 'success' if exam.status == 'active' else ('danger' if exam.status == 'closed' else 'warning') }}">{{ exam.status | capitalize }}</span></td>
             <td>{{ exam.mark_count }}</td>
             <td>{% if exam.average_score == null %}&mdash;{% else %}{{ exam.average_score }}{% endif %}</td>
             <td>

@@ -13,7 +13,7 @@
       <p class="v2-page-sub">{{ plan.class_name }} · Date: {{ plan.plan_date | date('short') }} · Version {{ plan.version or 1 }}</p>
     </div>
     <div class="v2-page-head__actions" style="flex-wrap: wrap; gap: var(--space-2);">
-      <span class="v2-badge v2-badge--{{ 'success' if plan.status == 'approved' else 'info' if plan.status == 'submitted' else 'danger' if plan.status == 'returned' else 'success' if plan.status == 'saved' else 'warning' }}" style="font-size: var(--text-base); padding: var(--space-2) var(--space-3);">{{ plan.status | capitalize }}</span>
+      <span class="v2-badge v2-badge--{{ 'success' if plan.status == 'approved' else ('info' if plan.status == 'submitted' else ('danger' if plan.status == 'returned' else ('success' if plan.status == 'saved' else 'warning'))) }}" style="font-size: var(--text-base); padding: var(--space-2) var(--space-3);">{{ plan.status | capitalize }}</span>
       {% if isOwner and plan.status in ['draft', 'saved', 'returned'] %}
       <form method="POST" action="/lesson-plans/{{ plan.id }}/submit" class="v2-form" style="display: inline;">
         <button type="submit" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('send', 14) }}<span>Submit for Approval</span></button>

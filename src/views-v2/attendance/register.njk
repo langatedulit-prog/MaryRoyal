@@ -89,7 +89,7 @@
     </div>
   </div>
 
-  <form method="POST" action="{% if canAmend %}/attendance/{{ cls.id }}/amend{% else %}/attendance/{{ cls.id }{% endif %}" class="v2-form" id="attendance-form">
+  <form method="POST" action="{% if canAmend %}/attendance/{{ cls.id }}/amend{% else %}/attendance/{{ cls.id }}{% endif %}" class="v2-form" id="attendance-form">
     <input type="hidden" name="date" value="{{ selectedDate }}">
 
     {% if canAmend %}
@@ -113,7 +113,7 @@
           </div>
           {% if not canEdit and not canAmend %}
           {% if l.status %}
-          <span class="v2-badge v2-badge--{{ 'success' if l.status == 'present' else 'warning' if l.status == 'sick' else 'danger' }}">{{ l.status | capitalize }}</span>
+          <span class="v2-badge v2-badge--{{ 'success' if l.status == 'present' else ('warning' if l.status == 'sick' else 'danger') }}">{{ l.status | capitalize }}</span>
           {% else %}
           <span class="v2-badge v2-badge--neutral">Not marked</span>
           {% endif %}
@@ -165,7 +165,7 @@
             {% else %}
             <td>
               {% if l.status %}
-              <span class="v2-badge v2-badge--{{ 'success' if l.status == 'present' else 'warning' if l.status == 'sick' else 'danger' }}">{{ l.status | capitalize }}</span>
+              <span class="v2-badge v2-badge--{{ 'success' if l.status == 'present' else ('warning' if l.status == 'sick' else 'danger') }}">{{ l.status | capitalize }}</span>
               {% else %}
               <span class="v2-badge v2-badge--neutral">Not marked</span>
               {% endif %}
