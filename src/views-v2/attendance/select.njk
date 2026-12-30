@@ -7,7 +7,7 @@
 <div class="v2-stack v2-stack--lg">
   <header class="v2-page-head">
     <div class="v2-page-head__copy">
-      <p class="v2-eyebrow">Attendance Â· Daily</p>
+      <p class="v2-eyebrow">Attendance · Daily</p>
       <h1 class="v2-page-title">Daily attendance registers</h1>
       <p class="v2-page-sub">Today is <strong>{{ today | date('long') }}</strong>. Select a class to take or review register.</p>
     </div>
@@ -29,7 +29,7 @@
         <div style="min-width: 0;">
           <h2 class="v2-card__title">{{ c.name }}</h2>
           <p class="v2-panel__sub">
-            {{ c.grade | gradeLabel }} Â· Class Teacher: <strong>{{ c.class_teacher_name or ( 'You' if c.is_class_teacher else 'Assigned' ) }}</strong>
+            {{ c.grade | gradeLabel }} · Class Teacher: <strong>{{ c.class_teacher_name or ( 'You' if c.is_class_teacher else 'Assigned' ) }}</strong>
           </p>
         </div>
         {% if c.confirmed_at %}<span class="v2-badge v2-badge--success">{{ ui.icon('check', 14) }} Confirmed</span>
@@ -72,8 +72,8 @@
           <td>{{ c.class_teacher_name or ( 'You' if c.is_class_teacher else 'Assigned' ) }}</td>
           <td>{{ c.total_learners }}</td>
           <td>
-            {% if c.confirmed_at %}<span class="v2-badge v2-badge--success">{{ ui.icon('check', 13) }} Confirmed â€” view only</span>
-            {% elif c.submitted_at %}<span class="v2-badge v2-badge--info">{{ ui.icon('check', 13) }} Submitted at {{ c.submitted_time }} â€” still editable</span>
+            {% if c.confirmed_at %}<span class="v2-badge v2-badge--success">{{ ui.icon('check', 13) }} Confirmed — view only</span>
+            {% elif c.submitted_at %}<span class="v2-badge v2-badge--info">{{ ui.icon('check', 13) }} Submitted at {{ c.submitted_time }} — still editable</span>
             {% elif c.register_id %}<span class="v2-badge v2-badge--success">{{ ui.icon('check', 13) }} Marked ({{ c.marked_count }} recorded)</span>
             {% else %}<span class="v2-badge v2-badge--warning">{{ ui.icon('alert', 13) }} Not Marked Today</span>{% endif %}
           </td>

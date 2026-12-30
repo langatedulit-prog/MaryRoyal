@@ -7,7 +7,7 @@
 <div class="v2-stack v2-stack--lg">
   <header class="v2-page-head">
     <div class="v2-page-head__copy">
-      <p class="v2-eyebrow">Academics{% if sectionLabel %} Â· {{ sectionLabel }}{% endif %}</p>
+      <p class="v2-eyebrow">Academics{% if sectionLabel %} · {{ sectionLabel }}{% endif %}</p>
       <h1 class="v2-page-title">Classes &amp; streams</h1>
       <p class="v2-page-sub">Overview of all school classes, assigned class teachers and enrolment.</p>
     </div>
@@ -84,7 +84,7 @@
     <div class="v2-field">
       <label class="v2-label" for="class_teacher_id">Assign class teacher</label>
       <select id="class_teacher_id" name="class_teacher_id" class="v2-select">
-        <option value="">â€” None / select later â€”</option>
+        <option value="">— None / select later —</option>
         {% for t in teachers %}
         <option value="{{ t.id }}">{{ t.full_name }}</option>
         {% endfor %}

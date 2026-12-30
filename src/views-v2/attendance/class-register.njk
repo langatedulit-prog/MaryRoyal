@@ -8,7 +8,7 @@
   <header class="v2-page-head">
     <div class="v2-page-head__copy">
       <a href="/attendance" class="v2-panel__link" style="margin-bottom: var(--space-2);">{{ ui.icon('arrow-left', 15) }}<span>Back to Attendance</span></a>
-      <p class="v2-eyebrow">Attendance Â· Class Registers</p>
+      <p class="v2-eyebrow">Attendance · Class Registers</p>
       <h1 class="v2-page-title">Class Attendance Registers</h1>
       <p class="v2-page-sub">View, print or download individual and bulk class registers.</p>
     </div>
@@ -33,7 +33,7 @@
           <select class="v2-select" id="class_id" name="class_id">
             <option value="all" {% if filters.classId == 'all' %}selected{% endif %}>All classes (bulk)</option>
             {% for cls in classOptions %}
-            <option value="{{ cls.id }}" {% if filters.classId == cls.id %}selected{% endif %}>{{ cls.name }}{% if cls.stream %} â€” {{ cls.stream }}{% endif %}</option>
+            <option value="{{ cls.id }}" {% if filters.classId == cls.id %}selected{% endif %}>{{ cls.name }}{% if cls.stream %} — {{ cls.stream }}{% endif %}</option>
             {% endfor %}
           </select>
         </div>
@@ -96,8 +96,8 @@
   <section class="v2-card v2-stack" aria-labelledby="register-check-title" style="margin-bottom: var(--space-5);">
     <div class="v2-section-head">
       <div>
-        <h2 class="v2-section-title" id="register-check-title">Quick check â€” {{ selectedRegister.className }}</h2>
-        <p class="v2-section-note">{{ selectedRegister.stream or '' }} Â· Term {{ selectedRegister.term or 'not selected' }} Â· {{ selectedRegister.year }} Â· {{ selectedRegister.weeks }} weeks</p>
+        <h2 class="v2-section-title" id="register-check-title">Quick check — {{ selectedRegister.className }}</h2>
+        <p class="v2-section-note">{{ selectedRegister.stream or '' }} · Term {{ selectedRegister.term or 'not selected' }} · {{ selectedRegister.year }} · {{ selectedRegister.weeks }} weeks</p>
       </div>
     </div>
     <div class="v2-grid v2-grid--4 v2-check-grid" style="margin-top: var(--space-3);">
@@ -121,7 +121,7 @@
     <div class="v2-section-head v2-section-head--between">
       <div>
         <h2 class="v2-section-title" id="register-preview-title">Live register preview</h2>
-        <p class="v2-section-note">{{ selectedRegister.className }}{% if selectedRegister.stream %} Â· {{ selectedRegister.stream }}{% endif %} Â· Term {{ selectedRegister.term or 'not selected' }} Â· {{ selectedRegister.year }} Â· {{ selectedRegister.weeks }} weeks</p>
+        <p class="v2-section-note">{{ selectedRegister.className }}{% if selectedRegister.stream %} · {{ selectedRegister.stream }}{% endif %} · Term {{ selectedRegister.term or 'not selected' }} · {{ selectedRegister.year }} · {{ selectedRegister.weeks }} weeks</p>
       </div>
       {% if canExport %}
       <a class="v2-btn v2-btn--primary v2-btn--sm" href="{{ exportLinks.pdfView }}" target="_blank" rel="noopener">{{ ui.icon('print', 16) }}<span>Open print-ready PDF</span></a>
@@ -213,7 +213,7 @@
         <div class="v2-panel__head">
           <div style="min-width: 0;">
             <h3 class="v2-card__title">{{ register.className }}</h3>
-            <p class="v2-panel__sub">{{ register.stream or 'â€”' }} Â· {{ register.classTeacherName or 'â€”' }}</p>
+            <p class="v2-panel__sub">{{ register.stream or '—' }} · {{ register.classTeacherName or '—' }}</p>
           </div>
           <span class="v2-badge v2-badge--info">{{ register.totalLearners }} learners</span>
         </div>
@@ -243,8 +243,8 @@
           {% for register in registers %}
           <tr>
             <td><strong>{{ register.className }}</strong></td>
-            <td>{{ register.stream or 'â€”' }}</td>
-            <td>{{ register.classTeacherName or 'â€”' }}</td>
+            <td>{{ register.stream or '—' }}</td>
+            <td>{{ register.classTeacherName or '—' }}</td>
             <td>{{ register.totalLearners }}</td>
             <td>{% if register.missingLearners.length %}<span class="v2-badge v2-badge--warning">{{ register.missingLearners.length }} needs correction</span>{% else %}None{% endif %}</td>
             <td class="is-num"><a class="v2-btn v2-btn--secondary v2-btn--sm" href="/attendance/class-register?{{ queryForClass(register.id) }}">{{ ui.icon('clipboard', 14) }}<span>View register</span></a></td>

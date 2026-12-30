@@ -76,7 +76,7 @@
           {% for s in subjects %}
           <td class="is-num">{{ subjectStats[s.id].average or '-' }}</td>
           {% endfor %}
-          <td colspan="{{ exam.assessment_stage == 'end_term' ? 5 : 4 }}" class="is-num">Class Mean: {{ classMean }}</td>
+          <td colspan="{% if exam.assessment_stage == 'end_term' %}5{% else %}4{% endif %}" class="is-num">Class Mean: {{ classMean }}</td>
         </tr>
       </tfoot>
     </table>

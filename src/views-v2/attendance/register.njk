@@ -8,15 +8,15 @@
   <header class="v2-page-head">
     <div class="v2-page-head__copy">
       <a href="/attendance" class="v2-panel__link" style="margin-bottom: var(--space-2);">{{ ui.icon('arrow-left', 15) }}<span>Change Class</span></a>
-      <p class="v2-eyebrow">Attendance Â· Register</p>
+      <p class="v2-eyebrow">Attendance · Register</p>
       <h1 class="v2-page-title">{{ cls.name }} - Attendance Register</h1>
-      <p class="v2-page-sub">Class Teacher: <strong>{{ cls.class_teacher_name or 'Unassigned' }}</strong> Â· Total Enrolled: <strong>{{ dailySummary.total }}</strong></p>
+      <p class="v2-page-sub">Class Teacher: <strong>{{ cls.class_teacher_name or 'Unassigned' }}</strong> · Total Enrolled: <strong>{{ dailySummary.total }}</strong></p>
     </div>
     <div class="v2-page-head__actions">
       {% if secretaryViewOnly %}
       <span class="v2-badge v2-badge--info" style="align-self: center; font-size: 13px;">View only</span>
       {% elif isConfirmed %}
-      <span class="v2-badge v2-badge--success" style="align-self: center; font-size: 13px;">{{ ui.icon('check', 14) }} Confirmed{% if confirmedByName %} by {{ confirmedByName }}{% endif %} â€” view only</span>
+      <span class="v2-badge v2-badge--success" style="align-self: center; font-size: 13px;">{{ ui.icon('check', 14) }} Confirmed{% if confirmedByName %} by {{ confirmedByName }}{% endif %} — view only</span>
       {% elif isSubmitted %}
       <span class="v2-badge v2-badge--info" style="align-self: center; font-size: 13px;">{{ ui.icon('check', 14) }} Submitted at {{ submittedAt }}</span>
       {% endif %}

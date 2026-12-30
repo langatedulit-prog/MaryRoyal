@@ -8,7 +8,7 @@
   <header class="v2-page-head">
     <div class="v2-page-head__copy">
       <a href="/attendance" class="v2-panel__link" style="margin-bottom: var(--space-2);">{{ ui.icon('arrow-left', 15) }}<span>Back to Attendance</span></a>
-      <p class="v2-eyebrow">Attendance Â· Daily Register</p>
+      <p class="v2-eyebrow">Attendance · Daily Register</p>
       <h1 class="v2-page-title">Daily Attendance Register</h1>
       <p class="v2-page-sub">Official school-wide compiled daily attendance for {{ targetDate }}.</p>
     </div>
@@ -67,7 +67,7 @@
         <div class="v2-panel__head">
           <div style="min-width: 0;">
             <h3 class="v2-card__title">{{ c.class_name }}</h3>
-            <p class="v2-panel__sub">{{ c.grade | gradeLabel }} Â· {{ c.class_teacher or 'â€”' }}</p>
+            <p class="v2-panel__sub">{{ c.grade | gradeLabel }} · {{ c.class_teacher or '—' }}</p>
           </div>
           {% if c.status == 'Recorded' %}<span class="v2-badge v2-badge--success">Recorded</span>{% else %}<span class="v2-badge v2-badge--warning">Not recorded</span>{% endif %}
         </div>
@@ -98,7 +98,7 @@
           <tr>
             <td><strong>{{ c.class_name }}</strong></td>
             <td><span class="v2-badge v2-badge--info">{{ c.grade | gradeLabel }}</span></td>
-            <td>{{ c.class_teacher or 'â€”' }}</td>
+            <td>{{ c.class_teacher or '—' }}</td>
             <td>{{ c.enrolled }}</td>
             <td style="color: var(--color-success-text); font-weight: 600;">{{ c.present }}</td>
             <td style="color: var(--color-danger-text); font-weight: 600;">{{ c.absent }}</td>
