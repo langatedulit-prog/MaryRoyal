@@ -6,7 +6,7 @@ const multer = require('multer');
 const { query, queryOne, queryAll, transaction } = require('../db/connection');
 const { requireAuth, requireRole, requireExactRole, logAudit, hasTeachingAssignment } = require('../middleware/auth');
 const { createNotification, notifyRoles } = require('../lib/notifications');
-const { storedPdfPath, renderPdfPage } = require('../lib/pdf-page-renderer');
+const { storedPdfPath, pdfPageCount, renderPdfPage } = require('../lib/pdf-page-renderer');
 const { getCurrentSchoolYear } = require('../lib/school-year');
 const fileStorage = require('../lib/file-storage');
 const { gradeLabel } = require('../lib/grade-label');
@@ -368,7 +368,8 @@ router.get('/documents/:documentId/preview-url', requireAuth, requireRole(...DOC
     );
     const filePath = storedPdfPath(document);
     if (!filePath) return res.sendStatus(404);
-    const url = await fileStorage.createSignedDownloadUrl(filePath, 3600);
+    // Serve through the application so local and hosted storage share one preview URL.
+    const url = `/schemes/documents/${req.params.documentId}/file`;
     res.setHeader('Cache-Control', 'private, no-store');
     return res.json({ url });
   } catch (err) {
@@ -392,16 +393,31 @@ router.get('/documents/:documentId/file', requireAuth, requireRole(...DOCUMENT_R
     if (!fileKey || !fileKey.startsWith('uploads/scheme-work/')) return res.sendStatus(404);
     res.setHeader('Cache-Control', 'private, no-store');
     const downloadName = path.basename(document.file_name).replace(/[\r\n"\\]/g, '_');
-    const url = await fileStorage.createSignedDownloadUrl(fileKey, 3600, {
-      download: req.query.download === '1' ? downloadName : false
-    });
-    return res.redirect(302, url);
+    const stored = await fileStorage.downloadLocal(fileKey) || await fileStorage.download(fileKey);
+    if (!stored) return res.sendStatus(404);
+    res.type('application/pdf');
+    res.setHeader('Content-Disposition', `${req.query.download === '1' ? 'attachment' : 'inline'}; filename="${downloadName}"`);
+    return res.send(stored.buffer);
   } catch (err) {
     next(err);
   }
 });
 
-/** A PDF page rendered as an image — works in every mobile browser. */
+router.get('/documents/:documentId/page-count', requireAuth, requireRole(...DOCUMENT_ROLES), async (req, res, next) => {
+  try {
+    const document = await queryOne(
+      `SELECT file_path FROM curriculum_scheme_documents
+       WHERE id = $1 AND superseded_at IS NULL
+         AND ($2::text <> 'teacher' OR status = 'approved' OR uploaded_by = $3)`,
+      [req.params.documentId, req.session.user.role, req.session.user.id]
+    );
+    const filePath = storedPdfPath(document);
+    if (!filePath) return res.sendStatus(404);
+    res.set('Cache-Control', 'private, no-store').json({ pages: await pdfPageCount(filePath) });
+  } catch (err) { next(err); }
+});
+
+/** A PDF page rendered as an image. */
 router.get('/documents/:documentId/page/:page', requireAuth, requireRole(...DOCUMENT_ROLES), async (req, res, next) => {
   try {
     const document = await queryOne(

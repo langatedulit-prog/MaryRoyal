@@ -295,6 +295,17 @@ async function getDirectorDashboardData() {
   }
 }
 
+router.get('/metrics-data', requireAuth, requireRole('director'), async (req, res, next) => {
+  try {
+    const counts = await authQueryOne(`SELECT
+      (SELECT COUNT(*) FROM learners WHERE status = 'active')::int AS learners,
+      (SELECT COUNT(*) FROM profiles WHERE status = 'active' AND role NOT IN ('learner', 'parent'))::int AS staff,
+      (SELECT COUNT(*) FROM classes)::int AS classes,
+      (SELECT COUNT(*) FROM feedback_submissions WHERE status = 'unread')::int AS feedback`);
+    res.set('Cache-Control', 'private, no-store').json(counts);
+  } catch (err) { next(err); }
+});
+
 router.get('/', requireAuth, async (req, res, next) => {
   try {
     const user = req.session.user;
@@ -337,12 +348,12 @@ router.get('/', requireAuth, async (req, res, next) => {
       extraData.subjectProgress = subjectProgress;
     } else if (role === 'secretary') {
       quickLinks = [
-        { title: 'Academic Performance', desc: 'Exam reports and teacher feedback', url: '/exams/my-results', icon: 'results' },
-        { title: 'Teacher Diary', desc: 'Messages and announcements from teachers', url: '/diary', icon: 'mail' },
-        { title: 'Fees & Payments', desc: 'View statements and payment receipts', url: '/finance/my-statement', icon: 'finance' },
-        { title: 'Attendance Records', desc: 'Track daily learner attendance', url: '/attendance/learner/me', icon: 'calendar' },
-        { title: 'Complaints & Inquiries', desc: 'Submit and track concerns with school leadership', url: '/complaints', icon: 'complaints' },
-        { title: 'Feedback', desc: 'Send suggestions or feedback to administration', url: '/feedback', icon: 'feedback' }
+        { title: 'Learners', desc: 'Browse learner records', url: '/learners', icon: 'learners' },
+        { title: 'Admissions', desc: 'Review admissions', url: '/learners/admissions', icon: 'admissions' },
+        { title: 'Fees & Payments', desc: 'View school fee collections', url: '/finance', icon: 'finance' },
+        { title: 'Attendance Records', desc: 'View learner attendance', url: '/attendance', icon: 'calendar' },
+        { title: 'Classes', desc: 'Browse class records', url: '/classes', icon: 'classes' },
+        { title: 'Payments', desc: 'View payment records', url: '/finance/payments', icon: 'receipt' }
       ];
       const guardian = await queryOne(`SELECT id FROM guardians WHERE user_id = $1`, [user.id]);
       if (guardian) {
@@ -473,6 +484,7 @@ router.get('/', requireAuth, async (req, res, next) => {
       parent: 'dashboard/parent.njk',
       developer: 'dashboard/developer.njk',
       teacher: 'dashboard/teacher.njk',
+      senior_teacher: 'dashboard/teacher.njk',
       head_teacher: 'dashboard/head-teacher.njk',
       non_teaching_staff: 'dashboard/non-teaching-staff.njk'
     };

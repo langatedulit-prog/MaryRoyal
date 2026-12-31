@@ -5,6 +5,7 @@ const { createCanvas } = require('@napi-rs/canvas');
 const fileStorage = require('./file-storage');
 
 const cache = new Map();
+const sourceCache = new Map();
 const MAX_CACHE = 120;
 let pdfjsPromise;
 
@@ -16,7 +17,15 @@ function storedPdfPath(document) {
 }
 
 async function open(fileKey) {
-  const stored = await fileStorage.download(fileKey);
+  let stored = sourceCache.get(fileKey);
+  if (!stored || stored.expires < Date.now()) {
+    stored = await fileStorage.downloadLocal(fileKey) || await fileStorage.download(fileKey);
+    if (stored) {
+      stored.expires = Date.now() + 60000;
+      if (sourceCache.size >= 3) sourceCache.delete(sourceCache.keys().next().value);
+      sourceCache.set(fileKey, stored);
+    }
+  }
   if (!stored) throw new Error('The private PDF is unavailable.');
   const bytes = new Uint8Array(stored.buffer);
   const pdfjs = await (pdfjsPromise ||= import('pdfjs-dist/legacy/build/pdf.mjs'));

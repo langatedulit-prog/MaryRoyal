@@ -248,21 +248,29 @@ function markedPoints(value) {
     .filter(Boolean);
 }
 
+function limitPoints(points, maximum) {
+  if (points.length <= maximum) return points;
+  return [...points.slice(0, maximum - 1), points.slice(maximum - 1).join('; ')];
+}
+
 function outcomePoints(value) {
   const text = curriculumText(value);
   if (!text) return [];
   const markers = [...text.matchAll(/(?:^|\s)(?:\(?[a-z]\)|\d+[.)])\s+/gi)];
-  if (markers.length < 2) return markedPoints(text);
-  return markers.map((marker, index) => {
+  const points = markers.length < 2 ? markedPoints(text) : markers.map((marker, index) => {
     const start = marker.index + marker[0].length;
     const end = markers[index + 1]?.index ?? text.length;
     return text.slice(start, end).trim();
   }).filter(Boolean);
+  return limitPoints(points, 3);
 }
 
 function experiencePoints(value) {
   const structuralLine = /^(?:specific learning(?: outcomes?)?|suggested learning experiences?|learning experiences?|by the end of the sub[-\s\w]*|the learner is guided to:?|core competencies to be developed:?|values:?|pertinent and contemporary issues?(?:\s*\([^)]*\))?:?|suggested vocabulary:?|theme\b)/i;
-  return markedPoints(value).filter(point => !structuralLine.test(point));
+  return limitPoints(markedPoints(value)
+    .flatMap(point => point.split(/;+/))
+    .map(point => point.trim())
+    .filter(point => point && !structuralLine.test(point)), 5);
 }
 
 function questionAndExperiencePoints(questionValue, experienceValue) {
@@ -293,7 +301,7 @@ function questionAndExperiencePoints(questionValue, experienceValue) {
     }
   }
 
-  return { questions, experiences };
+  return { questions, experiences: experiencePoints(experiences.join('\n')) };
 }
 
 function competencyPoints(value) {
@@ -1950,6 +1958,12 @@ router.post('/assistant/:schemeId/lessons/:lessonId/complete', requireAuth, requ
     const actualWork = String(req.body.actual_work || lesson.outcomes || '').trim().slice(0, 12000);
     const reflection = String(req.body.reflection || '').trim().slice(0, 6000);
     const remarks = String(req.body.remarks || '').trim().slice(0, 4000);
+    if (status === 'completed' && !remarks) {
+      return res.status(400).render('error.njk', {
+        title: 'Remarks required', code: 400,
+        message: 'Enter remarks before marking the lesson complete.'
+      });
+    }
     await query(
       `INSERT INTO curriculum_lesson_completions
          (user_id, scheme_id, lesson_id, delivery_status, taught_on, rescheduled_to,

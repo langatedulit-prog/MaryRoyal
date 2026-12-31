@@ -13,16 +13,9 @@
       <p class="v2-hero__sub">Choose your class and learning area, pick an approved strand, then draft the lesson plan.</p>
     </div>
     <div class="v2-hero__actions">
-      <a href="/lesson-plans/assistant" class="v2-btn v2-btn--primary">{{ ui.icon('lightbulb', 16) }}<span>Lesson Plan Assistant</span></a>
+      <a href="/lesson-plans/assistant" data-modal-page="Lesson Plan Assistant" class="v2-btn v2-btn--primary">{{ ui.icon('lightbulb', 16) }}<span>Lesson Plan Assistant</span></a>
     </div>
   </section>
-
-  {% if flash_error %}
-  <div class="v2-alert v2-alert--danger" role="alert">
-    {{ ui.icon('warning', 18) }}
-    <div>{{ flash_error }}</div>
-  </div>
-  {% endif %}
 
   <div style="max-width: 720px;">
     <section class="v2-card v2-card--pad v2-stack" aria-labelledby="create-plan-form-title" style="gap: var(--space-5);">

@@ -2,7 +2,7 @@
    Caches only the static app shell assets so the app opens instantly and shows a
    friendly offline notice when the network is gone. It never caches HTML pages,
    JSON API responses, POST requests, uploads or any school data. */
-const CACHE_NAME = 'mrs-shell-v2-1';
+const CACHE_NAME = 'mrs-shell-v2-2';
 const SHELL_ASSETS = [
   '/static/v2/css/tokens.css',
   '/static/v2/css/app.css',
@@ -47,17 +47,15 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Only the versioned shell assets are served stale-while-revalidate from cache.
+  // Prefer the current asset version. Cached assets are an offline fallback.
   if (!isShellAsset(url)) return;
   event.respondWith(
-    caches.open(CACHE_NAME).then(cache =>
-      cache.match(request).then(cached => {
-        const network = fetch(request).then(response => {
-          if (response && response.ok) cache.put(request, response.clone());
-          return response;
-        }).catch(() => cached);
-        return cached || network;
-      })
-    )
+    caches.open(CACHE_NAME).then(cache => fetch(request).then(response => {
+      if (response && response.ok) event.waitUntil(cache.put(request, response.clone()));
+      return response;
+    }).catch(async () => {
+      const cached = await cache.match(request) || await cache.match(url.pathname);
+      return cached || Response.error();
+    }))
   );
 });

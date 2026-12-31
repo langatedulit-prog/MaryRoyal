@@ -560,8 +560,18 @@ router.get('/', measured('learning.hub.loaded', async (req, res, setOutcome) => 
   ]);
   modules.forEach(module => Object.assign(module, byTitle.get(module.title)));
 
+  const shortcuts = [];
+  if ([...TEACHING_ROLES, ...STAFF_REVIEW_ROLES].includes(role)) {
+    shortcuts.push({ title: 'Analytics', href: '/learning/analytics', icon: 'chart-line' });
+  }
+  if (ASSIGNMENT_AUTHOR_ROLES.includes(role)) {
+    shortcuts.push({ title: 'Question bank', href: '/learning/question-bank', icon: 'clipboard' });
+  }
+  if (role === 'learner') {
+    shortcuts.push({ title: 'My progress', href: '/learning/progress', icon: 'chart-line' });
+  }
   setOutcome('success');
-  return res.render('learning/index.njk', { title: 'E-learning', modules });
+  return res.render('learning/index.njk', { title: 'E-learning', modules, shortcuts });
 }));
 
 router.get('/assignments', async (req, res, next) => {

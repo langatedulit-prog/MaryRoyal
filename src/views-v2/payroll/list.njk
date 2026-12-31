@@ -14,23 +14,20 @@
     </div>
   </header>
 
-  <div class="v2-stat-grid-2" style="margin-bottom: var(--space-5);">
+  <div class="v2-stat-grid-2 v2-payroll-stats" style="margin-bottom: var(--space-5);">
     <section class="v2-card v2-card--pad" style="text-align: center; border-left: 4px solid var(--color-brand);">
       <div class="v2-small v2-muted v2-strong" style="text-transform: uppercase; letter-spacing: 0.05em;">Active Staff On Payroll</div>
       <div class="v2-stat__value" style="color: var(--color-brand-text);">{{ totalCount }}</div>
-      <div class="v2-small v2-muted">Teaching and administrative personnel</div>
     </section>
 
     <section class="v2-card v2-card--pad" style="text-align: center; border-left: 4px solid var(--color-warning);">
       <div class="v2-small v2-muted v2-strong" style="text-transform: uppercase; letter-spacing: 0.05em;">Total Basic Salary</div>
       <div class="v2-stat__value" style="color: var(--color-warning-text);">{{ totalPayrollBasic | currency }}</div>
-      <div class="v2-small v2-muted">Monthly standard base commitment</div>
     </section>
 
     <section class="v2-card v2-card--pad" style="text-align: center; border-left: 4px solid var(--color-success);">
       <div class="v2-small v2-muted v2-strong" style="text-transform: uppercase; letter-spacing: 0.05em;">Total Net Disbursable</div>
       <div class="v2-stat__value" style="color: var(--color-success-text);">{{ totalPayrollNet | currency }}</div>
-      <div class="v2-small v2-muted">Net payout post statutory deductions</div>
     </section>
   </div>
 
@@ -39,7 +36,7 @@
       <h2 class="v2-section-title" id="staff-members-heading">Staff Members</h2>
     </div>
 
-    <div class="v2-only-mobile v2-stack v2-stack--sm">
+    <div class="v2-only-mobile v2-payroll-mobile">
       {% for s in staff %}
       <article class="v2-card v2-panel">
         <div class="v2-panel__head">

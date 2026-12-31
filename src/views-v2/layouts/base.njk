@@ -59,6 +59,7 @@
     <button type="button" class="v2-iconbtn v2-appbar__action" data-v2-search-open aria-label="Search the school system" aria-haspopup="dialog">
       {{ ui.icon('search', 21) }}
     </button>
+    {% if user %}<span class="v2-appbar__initials" aria-label="Signed in as {{ user.full_name }}">{{ ui.avatar(user.full_name, 'sm') }}</span>{% endif %}
     <button type="button" class="v2-iconbtn v2-appbar__action" data-v2-theme-toggle aria-label="Switch colour theme" aria-pressed="false">
       <span class="v2-theme-icon v2-theme-icon--moon">{{ ui.icon('moon', 20) }}</span>
       <span class="v2-theme-icon v2-theme-icon--sun">{{ ui.icon('sun', 20) }}</span>
@@ -181,29 +182,8 @@
   {# ============================ MAIN CONTENT ============================ #}
   <main class="v2-main" id="main" tabindex="-1">
     <div class="v2-container {% block containerClass %}{% endblock %}">
-      {% if user and currentPath and currentPath.startsWith('/learning') %}
-      <nav class="v2-subnav" aria-label="E-learning">
-        <a href="/learning" class="v2-chip{% if currentPath == '/learning' %} is-active{% endif %}"{% if currentPath == '/learning' %} aria-current="page"{% endif %}>Overview</a>
-        {% if user.role == 'learner' or user.role in ['teacher', 'senior_teacher', 'head_teacher', 'deputy', 'director', 'developer'] %}
-        {% set courseHref = '/learning/courses' if user.role == 'learner' else '/learning/courses/manage' %}
-        <a href="{{ courseHref }}" class="v2-chip{% if currentPath.startsWith('/learning/courses') %} is-active{% endif %}"{% if currentPath.startsWith('/learning/courses') %} aria-current="page"{% endif %}>Courses</a>
-        {% endif %}
-        {% if user.role in ['teacher', 'senior_teacher', 'learner', 'parent'] %}
-        <a href="/learning/assignments" class="v2-chip{% if currentPath.startsWith('/learning/assignments') %} is-active{% endif %}"{% if currentPath.startsWith('/learning/assignments') %} aria-current="page"{% endif %}>Assignments &amp; homework</a>
-        {% endif %}
-        {% if user.role in ['teacher', 'senior_teacher', 'head_teacher', 'deputy', 'director', 'developer', 'learner'] %}
-        <a href="/learning/live" class="v2-chip{% if currentPath.startsWith('/learning/live') %} is-active{% endif %}"{% if currentPath.startsWith('/learning/live') %} aria-current="page"{% endif %}>Live classes</a>
-        {% endif %}
-        {% if user.role == 'learner' %}
-        <a href="/learning/progress" class="v2-chip{% if currentPath == '/learning/progress' %} is-active{% endif %}"{% if currentPath == '/learning/progress' %} aria-current="page"{% endif %}>My progress</a>
-        {% endif %}
-        {% if user.role in ['teacher', 'senior_teacher', 'head_teacher', 'deputy', 'director', 'developer'] %}
-        <a href="/learning/analytics" class="v2-chip{% if currentPath == '/learning/analytics' %} is-active{% endif %}"{% if currentPath == '/learning/analytics' %} aria-current="page"{% endif %}>Analytics</a>
-        {% endif %}
-        {% if user.role in ['teacher', 'senior_teacher', 'learner'] %}
-        <a href="/learning/question-bank" class="v2-chip{% if currentPath.startsWith('/learning/question-bank') %} is-active{% endif %}"{% if currentPath.startsWith('/learning/question-bank') %} aria-current="page"{% endif %}>Question bank</a>
-        {% endif %}
-      </nav>
+      {% if user and currentPath and currentPath.startsWith('/learning/') %}
+      <a href="/learning" class="v2-learning-back">{{ ui.icon('arrow-left', 16) }} <span>E-learning dashboard</span></a>
       {% endif %}
 
       {% if flash_success or flash_error %}
@@ -255,8 +235,23 @@
     <section class="v2-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="v2-sheet-title">
       <div class="v2-sheet__handle" aria-hidden="true"></div>
       <div class="v2-sheet__head">
-        <h2 class="v2-sheet__title" id="v2-sheet-title">Menu</h2>
+        <div class="v2-sheet__profile">
+          {{ ui.avatar(user.full_name, 'md') }}
+          <div><strong>{{ user.full_name }}</strong><span>{{ roleLabel }}</span></div>
+        </div>
+        {% if user.role in ['developer','director','head_teacher','deputy','senior_teacher','secretary','accountant','teacher','non_teaching_staff'] %}
+        <a href="/staff/{{ user.id }}" class="v2-sheet__profile-link">{{ ui.icon('user',18) }}<span class="v2-sr">Profile</span></a>
+        {% elif user.role == 'learner' %}
+        <a href="/learners/{{ user.id }}" class="v2-sheet__profile-link">{{ ui.icon('user',18) }}<span class="v2-sr">Profile</span></a>
+        {% elif user.role == 'parent' %}
+        <a href="/learners/parents/guardian/{{ user.id }}" class="v2-sheet__profile-link">{{ ui.icon('user',18) }}<span class="v2-sr">Profile</span></a>
+        {% endif %}
+        <button type="button" class="v2-iconbtn" data-v2-theme-toggle aria-label="Switch colour theme" aria-pressed="false">
+          <span class="v2-theme-icon v2-theme-icon--moon">{{ ui.icon('moon', 20) }}</span>
+          <span class="v2-theme-icon v2-theme-icon--sun">{{ ui.icon('sun', 20) }}</span>
+        </button>
         <button type="button" class="v2-iconbtn" data-v2-sheet-close aria-label="Close menu">{{ ui.icon('close', 20) }}</button>
+        <h2 class="v2-sr" id="v2-sheet-title">School menu</h2>
       </div>
       <div class="v2-sheet__scroll" data-v2-sheet-scroll>
         {% for group in nav.moreGroups %}
@@ -278,11 +273,6 @@
         {% endfor %}
       </div>
       <div class="v2-sheet__foot">
-        <button type="button" class="v2-btn v2-btn--secondary v2-btn--block" data-v2-theme-toggle>
-          <span class="v2-theme-icon v2-theme-icon--moon">{{ ui.icon('moon', 18) }}</span>
-          <span class="v2-theme-icon v2-theme-icon--sun">{{ ui.icon('sun', 18) }}</span>
-          <span class="v2-theme-label">Appearance</span>
-        </button>
         <form method="POST" action="/logout" data-confirm-signout>
           <button type="submit" class="v2-btn v2-btn--danger-soft v2-btn--block">{{ ui.icon('logout', 18) }}<span>Sign out</span></button>
         </form>
@@ -337,6 +327,8 @@
   </dialog>
 
   <script src="/static/v2/js/app.js?v={{ assetVersion }}" defer></script>
+  <script src="/static/v2/js/live-data.js?v={{ assetVersion }}" defer></script>
+  <script src="/static/v2/js/workspace-tools.js?v={{ assetVersion }}" defer></script>
   {% if user %}
   <form id="idleLogoutForm" method="POST" action="/logout" hidden>
     <input type="hidden" name="reason" value="idle">

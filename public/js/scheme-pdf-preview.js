@@ -37,9 +37,42 @@ if (preview && status) {
     setStatus('PDF preview unavailable.');
   };
 
+  const showImagePages = async () => {
+    const response = await fetch(`${preview.dataset.pagesUrl}/page-count`, { credentials: 'same-origin' });
+    if (!response.ok) throw new Error('Page count unavailable');
+    const { pages } = await response.json();
+    if (!Number.isInteger(pages) || pages < 1) throw new Error('No pages available');
+    preview.replaceChildren();
+    const first = pages > 1 ? Math.min(pages, Math.max(1, Number(preview.dataset.firstPage) || 1)) : 1;
+    for (let page = first; page <= pages; page += 1) {
+      const section = document.createElement('section');
+      section.className = 'scheme-pdf-page';
+      const label = document.createElement('div');
+      label.className = 'scheme-pdf-page-label';
+      label.textContent = `Page ${page} of ${pages}`;
+      const image = document.createElement('img');
+      image.loading = 'lazy';
+      image.alt = `PDF page ${page}`;
+      image.src = `${preview.dataset.pagesUrl}/page/${page}`;
+      image.style.width = '100%';
+      image.style.height = 'auto';
+      section.append(label, image);
+      preview.append(section);
+    }
+    setStatus('PDF pages · scroll to view');
+  };
+
   const start = async () => {
     try {
       setStatus('Preparing PDF preview…', true);
+      if (preview.dataset.imageFirst) {
+        try {
+          await showImagePages();
+          return;
+        } catch (error) {
+          console.warn('Page images unavailable, trying PDF preview', error);
+        }
+      }
       const pdfjsPath = preview.dataset.pdfjsPath;
       const pdfjs = await import(`${pdfjsPath}/pdf.mjs`);
       pdfjs.GlobalWorkerOptions.workerSrc = `${pdfjsPath}/pdf.worker.mjs`;
@@ -54,7 +87,7 @@ if (preview && status) {
 
       const loadingTask = pdfjs.getDocument({ url, rangeChunkSize: 262144, disableAutoFetch: true });
       const pdf = await loadingTask.promise;
-      const firstVisiblePage = Math.max(1, Number(preview.dataset.firstPage) || 2);
+      const firstVisiblePage = pdf.numPages === 1 ? 1 : Math.max(1, Number(preview.dataset.firstPage) || 2);
       if (pdf.numPages < firstVisiblePage) {
         showError('This PDF has no pages to display.');
         return;
@@ -196,7 +229,15 @@ if (preview && status) {
       }, { passive: true });
     } catch (error) {
       console.error('Scheme PDF preview failed', error);
-      showError('The PDF could not be previewed. Check your connection and try again.');
+      if (preview.dataset.pagesUrl) {
+        try {
+          await showImagePages();
+          return;
+        } catch (fallbackError) {
+          console.error('Scheme PDF page preview failed', fallbackError);
+        }
+      }
+      showError('The PDF could not be previewed. You can still try downloading it.');
     }
   };
 

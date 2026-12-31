@@ -152,7 +152,7 @@ function roleGroups(role, user, userPrivileges) {
       { label: 'Academics', items: [
         { href: '/learning', icon: 'book', label: 'E-learning' },
         { href: '/curriculum/assistant', icon: 'search', label: 'Curriculum assistant' },
-        { href: '/schemes', icon: 'schemes', label: 'Design schemes of work' },
+        { href: '/schemes', icon: 'schemes', label: 'Schemes of work' },
         { href: '/schemes/documents/upload', icon: 'upload', label: 'Upload scheme PDF' },
         { href: '/exams', icon: 'exams', label: 'Examinations' },
         { href: '/curriculum', icon: 'curriculum', label: 'Curriculum designs' },
@@ -235,7 +235,7 @@ function roleGroups(role, user, userPrivileges) {
       { label: 'Academics', items: [
         { href: '/learning', icon: 'book', label: 'E-learning' },
         { href: '/curriculum/assistant', icon: 'search', label: 'Curriculum assistant' },
-        { href: '/schemes', icon: 'schemes', label: 'Design schemes of work' },
+        { href: '/schemes', icon: 'schemes', label: 'Schemes of work' },
         { href: '/curriculum', icon: 'curriculum', label: 'Curriculum sources' },
         { href: '/curriculum/upload-scheme', icon: 'upload', label: 'Upload scheme CSV' },
         { href: '/curriculum/upload', icon: 'file-text', label: 'Upload curriculum design' },

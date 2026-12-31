@@ -434,7 +434,7 @@ async function insertDraft(req, { targetClass, targetSubject, subStrandId, planD
        (teacher_id, class_id, subject_id, sub_strand_id, plan_date, status, version,
         objectives, activities, resources, assessment, content, source_label,
         recommendation_reason, page_references)
-     VALUES ($1, $2, $3, $4, $5, 'draft', 1, $6, $7, $8, $9, $10, $11, $12, $13)
+     VALUES ($1, $2, $3, $4, $5, 'saved', 1, $6, $7, $8, $9, $10, $11, $12, $13)
      RETURNING id`,
     [
       req.session.user.id, targetClass.id, targetSubject.id, selectedSubStrandId, planDate,
@@ -838,7 +838,7 @@ async function recordsOfWorkData(req) {
       [selectedClassId, selectedSubjectId, isTeachingStaff ? req.session.user.id : null, year, term, req.session.user.id]
     );
     records = curriculumRecords.filter(record => sameSubject(record.scheme_subject, targetSubject.name));
-    if (!isTeachingStaff) {
+    {
       const plans = await queryAll(
         `SELECT lp.id, lp.plan_date, ci.item_text AS sub_strand_title,
                 parent.item_text AS strand_title, lp.objectives, lp.activities, lp.status,
@@ -853,13 +853,14 @@ async function recordsOfWorkData(req) {
          LEFT JOIN curriculum_items parent ON ci.parent_id = parent.id
          LEFT JOIN profiles p ON lp.teacher_id = p.id
          LEFT JOIN coverage_entries ce ON ce.class_id = lp.class_id AND ce.sub_strand_id = lp.sub_strand_id
-         WHERE lp.class_id = $1 AND lp.subject_id = $2 AND lp.status = 'approved'
+         WHERE lp.class_id = $1 AND lp.subject_id = $2 AND lp.status IN ('saved', 'approved')
+           AND ($5::uuid IS NULL OR lp.teacher_id = $5)
            AND COALESCE(lp.archived, FALSE) = FALSE
            AND EXTRACT(YEAR FROM lp.plan_date)::int = $3
            AND ($4::int IS NULL OR CASE WHEN EXTRACT(MONTH FROM lp.plan_date) <= 4 THEN 1
              WHEN EXTRACT(MONTH FROM lp.plan_date) <= 8 THEN 2 ELSE 3 END = $4)
          ORDER BY lp.plan_date ASC`,
-        [selectedClassId, selectedSubjectId, year, term]
+        [selectedClassId, selectedSubjectId, year, term, isTeachingStaff ? req.session.user.id : null]
       );
       records = [...records, ...plans];
     }
@@ -874,7 +875,7 @@ async function recordsOfWorkData(req) {
     year, yearOptions, term, records,
     canEditDelivery: ['teacher', 'senior_teacher', 'head_teacher', 'deputy', 'director', 'developer'].includes(role),
     canReviewSubmissions: ['deputy', 'senior_teacher', 'head_teacher', 'director', 'developer'].includes(role),
-    saved: req.query.saved === '1'
+    saved: req.query.saved === '1', planSaved: req.query.planSaved === '1'
   };
 }
 
@@ -1231,7 +1232,7 @@ router.post('/create', requireAuth, requireRole(...TEACHING_ROLES), async (req, 
     } catch (err) {
       return res.redirect('/lesson-plans/create?error=' + encodeURIComponent(err.message));
     }
-    res.redirect(`/lesson-plans/${id}?success=` + encodeURIComponent('Lesson plan draft generated.'));
+    res.redirect(`/lesson-plans/records?class_id=${encodeURIComponent(targetClass.id)}&subject_id=${encodeURIComponent(targetSubject.id)}&year=${String(dateVal).slice(0, 4)}&planSaved=1`);
   } catch (err) { next(err); }
 });
 
@@ -1455,7 +1456,7 @@ router.post('/assistant', requireAuth, requireRole(...TEACHING_ROLES), async (re
     } catch (err) {
       return renderWizard(req, res, state, err.message);
     }
-    res.redirect(`/lesson-plans/${id}?success=` + encodeURIComponent('Lesson plan draft created by the assistant.'));
+    res.redirect(`/lesson-plans/records?class_id=${encodeURIComponent(cls.id)}&subject_id=${encodeURIComponent(sub.id)}&year=${String(state.plan_date).slice(0, 4)}&planSaved=1`);
   } catch (err) { next(err); }
 });
 
@@ -1549,7 +1550,7 @@ router.post('/:id/save', requireAuth, requireRole('teacher', 'senior_teacher', '
 
     await logAudit(req.session.user.id, 'save', 'lesson_plans', plan.id, plan, { status: 'saved', version: newVersion });
     metric('lesson_plans.saved', 1, { outcome: 'success', role: req.session.user.role });
-    res.redirect(`/lesson-plans/${plan.id}?success=` + encodeURIComponent(`Lesson plan saved (v${newVersion}) and is now ready to print.`));
+    res.redirect(`/lesson-plans/records?class_id=${encodeURIComponent(plan.class_id)}&subject_id=${encodeURIComponent(plan.subject_id)}&year=${new Date(plan_date || plan.plan_date).getFullYear()}&planSaved=1`);
   } catch (err) {
     metric('lesson_plans.saved', 1, { outcome: 'error', role: req.session.user.role });
     next(err);

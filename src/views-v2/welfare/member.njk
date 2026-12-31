@@ -21,21 +21,32 @@
   </div>
   {% else %}
 
-  <div class="v2-stat-grid-2" style="margin-bottom: var(--space-4);">
-    <section class="v2-card v2-card--pad" style="text-align: center; background: var(--color-brand-soft); border-radius: var(--radius-md);">
-      <div class="v2-small v2-muted v2-strong" style="text-transform: uppercase; letter-spacing: 0.05em;">Total Contributions</div>
-      <div class="v2-stat__value" style="color: var(--color-brand-text); font-size: var(--text-2xl);">{{ totalContributions | currency }}</div>
+  <!-- Summary Stats -->
+  <div class="v2-grid v2-grid--3" style="margin-bottom: var(--space-4); gap: var(--space-3);">
+    <section class="v2-stat" role="region" aria-label="Total contributions">
+      <div class="v2-stat__top">
+        <div class="v2-stat__label">Total Contributions</div>
+        <div class="v2-stat__icon">{{ ui.icon('wallet', 18) }}</div>
+      </div>
+      <div class="v2-stat__value">{{ totalContributions | currency }}</div>
     </section>
-    <section class="v2-card v2-card--pad" style="text-align: center; background: var(--color-brand-soft); border-radius: var(--radius-md);">
-      <div class="v2-small v2-muted v2-strong" style="text-transform: uppercase; letter-spacing: 0.05em;">Outstanding Loan</div>
-      <div class="v2-stat__value" style="color: {% if outstandingLoan > 0 %}var(--color-danger-text){% else %}var(--color-brand-text){% endif %}; font-size: var(--text-2xl);">{{ outstandingLoan | currency }}</div>
+    <section class="v2-stat" role="region" aria-label="Outstanding loan">
+      <div class="v2-stat__top">
+        <div class="v2-stat__label">Outstanding Loan</div>
+        <div class="v2-stat__icon">{{ ui.icon('money', 18) }}</div>
+      </div>
+      <div class="v2-stat__value" style="color: {% if outstandingLoan > 0 %}var(--color-danger-text){% else %}var(--color-brand-text){% endif %};">{{ outstandingLoan | currency }}</div>
     </section>
-    <section class="v2-card v2-card--pad" style="text-align: center; background: var(--color-brand-soft); border-radius: var(--radius-md);">
-      <div class="v2-small v2-muted v2-strong" style="text-transform: uppercase; letter-spacing: 0.05em;">Member Since</div>
-      <div class="v2-stat__value" style="color: var(--color-brand-text); font-size: var(--text-2xl);">{{ member.enrolled_at | date('short') }}</div>
+    <section class="v2-stat" role="region" aria-label="Member since">
+      <div class="v2-stat__top">
+        <div class="v2-stat__label">Member Since</div>
+        <div class="v2-stat__icon">{{ ui.icon('calendar', 18) }}</div>
+      </div>
+      <div class="v2-stat__value" style="font-size: var(--text-lg);">{{ member.enrolled_at | date('short') }}</div>
     </section>
   </div>
 
+  <!-- Maximum You Can Apply For -->
   <section class="v2-card v2-stack" aria-labelledby="limits-heading" style="margin-bottom: var(--space-4);">
     <div class="v2-section-head">
       <h2 class="v2-section-title" id="limits-heading">Maximum You Can Apply For</h2>
@@ -60,6 +71,7 @@
     </div>
   </section>
 
+  <!-- Apply for Advance or Loan -->
   <section class="v2-card v2-stack" aria-labelledby="apply-heading" style="margin-bottom: var(--space-4);">
     <div class="v2-section-head">
       <h2 class="v2-section-title" id="apply-heading">Apply for Advance or Loan</h2>
@@ -88,6 +100,7 @@
     </form>
   </section>
 
+  <!-- My Applications -->
   <section class="v2-card v2-stack" aria-labelledby="my-apps-heading" style="margin-bottom: var(--space-4);">
     <div class="v2-section-head">
       <h2 class="v2-section-title" id="my-apps-heading">My Applications</h2>
@@ -95,13 +108,13 @@
 
     <div class="v2-only-mobile v2-stack v2-stack--sm">
       {% for a in applications %}
-      <article class="v2-card v2-panel">
+      <article class="v2-card v2-panel" data-welfare-application-status data-application-id="{{ a.id }}" data-status="{{ a.display_status }}">
         <div class="v2-panel__head">
           <div style="min-width: 0;">
             <h3 class="v2-card__title">{{ a.type | capitalize }}</h3>
             <p class="v2-panel__sub">{{ a.purpose or '—' }} · {{ a.amount | currency }}</p>
           </div>
-          <span class="v2-badge v2-badge--{{ 'success' if a.display_status in ['approved', 'active', 'paid_out', 'settled'] else ('danger' if a.display_status in ['declined', 'defaulted'] else 'warning') }}">{{ a.display_status | replace('_', ' ') | capitalize }}</span>
+          <span class="v2-badge v2-badge--{{ 'success' if a.display_status in ['approved', 'active', 'paid_out', 'settled'] else ('danger' if a.display_status in ['declined', 'defaulted'] else 'warning') }} badge-{{ 'success' if a.display_status in ['approved', 'active', 'paid_out', 'settled'] else ('danger' if a.display_status in ['declined', 'defaulted'] else 'warning') }}">{{ a.display_status | replace('_', ' ') | capitalize }}</span>
         </div>
         <dl class="v2-dl" style="grid-template-columns: repeat(2, 1fr);">
           <div><dt>Applied</dt><dd>{{ a.applied_at | date('short') }}</dd></div>
@@ -125,7 +138,7 @@
         {% endif %}
       </article>
       {% else %}
-      {{ ui.emptyState('No applications yet', 'You have not submitted any applications yet.', '/welfare/member', 'Apply for Advance or Loan', 'wallet') }}
+      {{ ui.emptyState('No applications yet', 'You have not submitted any applications yet.', '/welfare/member#apply-heading', 'Apply for Advance or Loan', 'wallet') }}
       {% endfor %}
     </div>
 
@@ -147,7 +160,7 @@
             <td data-label="Type">{{ a.type | capitalize }}</td>
             <td class="is-num" data-label="Amount">{{ a.amount | currency }}</td>
             <td data-label="Purpose">{{ a.purpose or '—' }}</td>
-            <td class="is-num" data-label="Status"><span class="v2-badge v2-badge--{{ 'success' if a.display_status in ['approved', 'active', 'paid_out', 'settled'] else ('danger' if a.display_status in ['declined', 'defaulted'] else 'warning') }}">{{ a.display_status | replace('_', ' ') | capitalize }}</span></td>
+            <td class="is-num" data-label="Status"><span class="v2-badge v2-badge--{{ 'success' if a.display_status in ['approved', 'active', 'paid_out', 'settled'] else ('danger' if a.display_status in ['declined', 'defaulted'] else 'warning') }} badge-{{ 'success' if a.display_status in ['approved', 'active', 'paid_out', 'settled'] else ('danger' if a.display_status in ['declined', 'defaulted'] else 'warning') }}">{{ a.display_status | replace('_', ' ') | capitalize }}</span></td>
             <td data-label="Applied">{{ a.applied_at | date('short') }}</td>
             <td data-label="Approvers">
               {% if a.approvals %}
@@ -175,6 +188,7 @@
     </div>
   </section>
 
+  <!-- Active Loans & Advances -->
   <section class="v2-card v2-stack" aria-labelledby="loans-heading" style="margin-bottom: var(--space-4);">
     <div class="v2-section-head">
       <h2 class="v2-section-title" id="loans-heading">Active Loans &amp; Advances</h2>
@@ -259,6 +273,7 @@
     </div>
   </section>
 
+  <!-- Repayment History -->
   <section class="v2-card v2-stack" aria-labelledby="repayments-heading" style="margin-bottom: var(--space-4);">
     <div class="v2-section-head">
       <h2 class="v2-section-title" id="repayments-heading">Repayment History &amp; Receipts</h2>
@@ -308,6 +323,7 @@
     </div>
   </section>
 
+  <!-- Contribution History -->
   <section class="v2-card v2-stack" aria-labelledby="contributions-heading">
     <div class="v2-section-head">
       <h2 class="v2-section-title" id="contributions-heading">Contribution History</h2>
@@ -354,10 +370,14 @@
           <tr><td colspan="4" style="text-align: center; padding: var(--space-8); color: var(--color-text-tertiary);">No contributions recorded yet.</td></tr>
           {% endfor %}
         </tbody>
-      </table
+      </table>
     </div>
   </section>
 
   {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/welfare-member-status.js" defer></script>
 {% endblock %}

@@ -117,6 +117,25 @@ function addMonths(dateValue, months) {
 // ============================================================
 // GET /welfare — Director dashboard
 // ============================================================
+router.get('/summary-data', requireAuth, requireRole('director'), async (req, res, next) => {
+  try {
+    const row = await queryOne(`
+      SELECT (SELECT COUNT(*) FROM welfare_members)::int AS members,
+             COALESCE((SELECT SUM(amount) FROM welfare_contributions), 0) AS contributions,
+             COALESCE((SELECT SUM(wl.principal - COALESCE(rep.paid, 0))
+               FROM welfare_loans wl
+               JOIN welfare_applications wa ON wa.id = wl.application_id
+               JOIN welfare_members wm ON wm.id = wa.member_id
+               JOIN profiles p ON p.id = wm.user_id
+               JOIN profiles enr ON enr.id = wm.enrolled_by
+               LEFT JOIN (SELECT loan_id, SUM(amount) AS paid FROM welfare_repayments GROUP BY loan_id) rep
+                 ON rep.loan_id = wl.id
+               WHERE wl.status = 'active'), 0) AS balance
+    `);
+    res.set('Cache-Control', 'private, no-store').json(row);
+  } catch (err) { next(err); }
+});
+
 router.get('/', requireAuth, requireRole('director'), async (req, res, next) => {
   try {
     const members = await queryAll(
@@ -455,7 +474,7 @@ router.get('/approvals', requireAuth, requireWelfareChairOrDirector, async (req,
       isChair = true;
     }
 
-    const applications = await queryAll(
+    const pendingApplications = await queryAll(
       `SELECT wa.id, wa.type, wa.amount, wa.status, wa.applied_at, wa.purpose,
               p.full_name AS member_name, p.role AS member_role,
               p.id AS member_user_id,
@@ -495,6 +514,14 @@ router.get('/approvals', requireAuth, requireWelfareChairOrDirector, async (req,
        WHERE wa.status = 'pending'
        ORDER BY wa.applied_at ASC`
     );
+
+    // Keep applications awaiting the other sign-off in that approver's queue.
+    const applications = pendingApplications.filter(application => {
+      const capacity = isDirector || (isHeadTeacher && application.member_role === 'director')
+        ? 'director' : 'chair';
+      return !application.approvals?.some(approval =>
+        approval.capacity === capacity && approval.decision === 'approve');
+    });
 
     // Load settings for computing max loan/advance in view
     const settings = await getSettings();
@@ -856,7 +883,10 @@ router.post('/approvals/:id/approve', requireAuth, requireWelfareChairOrDirector
     }
 
     await logAudit(userId, 'APPROVE', 'welfare_applications', appId, { status: 'pending' }, { capacity, decision: 'approve' });
-    res.redirect('/welfare/approvals?success=' + encodeURIComponent('Application approved.'));
+    const message = parseInt(approvalCount.cnt, 10) >= 2
+      ? 'Application fully approved.'
+      : 'Your approval was saved. The application is awaiting the other sign-off.';
+    res.redirect('/welfare/approvals?success=' + encodeURIComponent(message));
   } catch (err) { next(err); }
 });
 

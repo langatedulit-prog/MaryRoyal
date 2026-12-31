@@ -5,13 +5,13 @@
 
 {% block content %}
 <div class="v2-stack v2-stack--lg">
-  <header class="v2-page-head">
-    <div class="v2-page-head__copy">
-      <p class="v2-eyebrow">Attendance · Oversight</p>
-      <h1 class="v2-page-title">Attendance Oversight Dashboard</h1>
-      <p class="v2-page-sub">Live attendance from saved class registers. Daily figures are for {{ targetDate }}.</p>
+  <header class="v2-hero v2-module-hero">
+    <div class="v2-stack v2-stack--sm v2-dashboard-heading__copy">
+      <p class="v2-hero__eyebrow">Attendance · Oversight</p>
+      <h1 class="v2-hero__title">Attendance overview</h1>
+      <p class="v2-hero__sub">Saved class registers for {{ targetDate }}.</p>
     </div>
-    <div class="v2-page-head__actions">
+    <div class="v2-hero__actions">
       <a href="/attendance" class="v2-btn v2-btn--secondary">{{ ui.icon('arrow-left', 15) }}<span>Take Class Register</span></a>
       {% if canViewClassRegisters %}
       <a href="/attendance/class-register" class="v2-btn v2-btn--primary">{{ ui.icon('download', 18) }}<span>Class Register PDFs</span></a>

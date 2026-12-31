@@ -9,7 +9,7 @@
 {% set schemeApprovals = (academicApprovals.schemePdfs + academicApprovals.schemes) if academicApprovals else 0 %}
 {% set recordApprovals = academicApprovals.recordsOfWork if academicApprovals else 0 %}
 {% set approvalTotal = designApprovals + schemeApprovals + recordApprovals %}
-<div class="v2-stack v2-stack--lg">
+<div class="v2-stack v2-stack--lg v2-dashboard">
   {{ parts.hero(
     'Head teacher · academic supervision',
     'Academic overview',
@@ -26,6 +26,8 @@
       {{ parts.stat('Active exams', activeExams.length, 'Current assessment sessions', 'exams', 'brand', '/exams', 'Manage exams') }}
     </div>
   </section>
+
+  {{ parts.leadershipLinks('head_teacher') }}
 
   <section aria-label="Supervision">
     {{ ui.sectionHead('Supervision', 'Decisions and records that need your attention') }}

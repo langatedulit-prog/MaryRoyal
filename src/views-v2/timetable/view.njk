@@ -96,11 +96,11 @@
 
   <div class="v2-timetable-mobile" aria-label="Weekly timetable by day">
     {% for d in days %}
-    <section class="v2-card v2-timetable-day-card" aria-labelledby="mobile-day-{{ d.id }}">
-      <header class="v2-timetable-day-heading" id="mobile-day-{{ d.id }}">
+    <details class="v2-card v2-timetable-day-card" {% if loop.first %}open{% endif %}>
+      <summary class="v2-timetable-day-heading" id="mobile-day-{{ d.id }}">
         <h3>{{ d.name }}</h3>
-        <span class="v2-small v2-muted">Daily schedule</span>
-      </header>
+        <span class="v2-small v2-muted">Schedule</span>
+      </summary>
       <div class="v2-stack v2-timetable-day-list" style="gap: var(--space-2);">
         {% for p in periods %}
         {% if p.isBreak %}
@@ -128,7 +128,7 @@
         {% endif %}
         {% endfor %}
       </div>
-    </section>
+    </details>
     {% endfor %}
   </div>
 
@@ -181,7 +181,7 @@
       </div>
 
       <div class="v2-dialog__actions">
-        <button type="submit" name="action" value="delete" id="deleteSlotBtn" class="v2-btn v2-btn--danger" style="display: none;" data-v2-confirm="Remove this timetable slot?">{{ ui.icon('trash', 16) }}<span>Delete Slot</span></button>
+        <button type="submit" name="action" value="delete" id="deleteSlotBtn" class="v2-btn v2-btn--danger" style="display: none;" data-v2-confirm="Remove this timetable slot?">{{ ui.icon('delete', 16) }}<span>Delete Slot</span></button>
         <div class="v2-actions v2-actions--end">
           <button type="button" class="v2-btn v2-btn--secondary" data-v2-dialog-close>{{ ui.icon('x', 16) }}<span>Cancel</span></button>
           <button type="submit" class="v2-btn v2-btn--primary">{{ ui.icon('save', 16) }}<span>Save Slot</span></button>

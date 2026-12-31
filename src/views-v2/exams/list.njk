@@ -33,7 +33,7 @@
       <p class="v2-page-sub">Choose a class and learning area to enter or review marks.</p>
     </div>
     <div class="v2-page-head__actions">
-      {% if user.role in ['deputy', 'head_teacher', 'senior_teacher', 'director'] %}
+      {% if user.role in ['deputy', 'head_teacher', 'senior_teacher'] %}
       <a href="/exams/new" class="v2-btn v2-btn--primary">{{ ui.icon('add', 18) }}<span>Create exam</span></a>
       {% endif %}
     </div>

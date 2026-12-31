@@ -5,23 +5,29 @@
 
 {% block content %}
 <div class="v2-stack v2-stack--lg">
-  <header class="v2-page-head">
-    <div class="v2-page-head__copy">
-      <a href="/curriculum" class="v2-panel__link" style="margin-bottom: var(--space-2);">{{ ui.icon('arrow-left', 15) }}<span>Curriculum sources</span></a>
-      <p class="v2-eyebrow">Curriculum assistant</p>
-      <h1 class="v2-page-title">Curriculum assistant</h1>
-      <p class="v2-page-sub">Choose a grade, subject, term, week, and lesson to view one complete lesson at a time.</p>
+  <header class="v2-hero v2-assistant-hero">
+    <div class="v2-stack v2-stack--sm v2-assistant-hero__copy">
+      <p class="v2-hero__eyebrow">Curriculum · Assistant</p>
+      <h1 class="v2-hero__title">Curriculum assistant</h1>
+      <p class="v2-hero__sub">Browse lessons by grade, subject and week.</p>
     </div>
-    <div class="v2-page-head__actions">
+    <div class="v2-hero__actions">
+      <a href="/curriculum" class="v2-btn v2-btn--primary">{{ ui.icon('book', 18) }}<span>Curriculum sources</span></a>
       {% if canUploadCsv %}
-      <a href="/curriculum/upload-scheme" class="v2-btn v2-btn--primary">{{ ui.icon('upload', 18) }}<span>Manage grade CSVs</span></a>
-      {% endif %}
-      {% if canUpload %}
-      <a href="/curriculum/upload" class="v2-btn v2-btn--outline">{{ ui.icon('upload', 18) }}<span>Upload curriculum design</span></a>
-      <a href="/schemes/documents/upload" class="v2-btn v2-btn--outline">{{ ui.icon('file', 18) }}<span>Upload scheme PDF</span></a>
+      <a href="/curriculum/upload-scheme" class="v2-btn v2-btn--secondary">{{ ui.icon('upload', 18) }}<span>Grade CSVs</span></a>
       {% endif %}
     </div>
   </header>
+
+  {% if canUpload %}
+  <details class="v2-details v2-assistant-tools">
+    <summary>Upload tools</summary>
+    <div class="v2-actions">
+      <a href="/curriculum/upload" class="v2-btn v2-btn--secondary v2-btn--sm">{{ ui.icon('upload', 16) }} Curriculum design</a>
+      <a href="/schemes/documents/upload" class="v2-btn v2-btn--secondary v2-btn--sm">{{ ui.icon('file', 16) }} Scheme PDF</a>
+    </div>
+  </details>
+  {% endif %}
 
   {% if imported %}
   <div class="v2-alert v2-alert--success" role="status" style="margin-bottom: var(--space-4);">
@@ -49,24 +55,6 @@
   </section>
   {% else %}
   {% set selectedGradeLabel = selectedScheme.grade | gradeLabel %}
-  <section class="v2-card v2-stack" aria-labelledby="scheme-title" style="margin-bottom: var(--space-4);">
-    <div class="v2-section-head">
-      <div>
-        <span class="v2-badge v2-badge--info">{{ selectedGradeLabel }}</span>
-        <h2 class="v2-section-title" id="scheme-title">{{ selectedScheme.subject }}</h2>
-        <p class="v2-section-note">{{ selectedScheme.year }} curriculum · {{ schemeStats.lessons }} lesson entries across {{ termCount }} terms</p>
-        {% if selectedScheme.grade == 0 %}<p class="v2-small v2-muted" style="margin-top: var(--space-1);">This shared Early Years curriculum group covers Playgroup (PG), PP1 and PP2.</p>{% endif %}
-      </div>
-      {% if canDownloadCsv or canUploadCsv %}
-      <div class="v2-actions">
-        {% if canDownloadCsv %}
-        <a href="/curriculum/grade-csv?grade_year={{ selectedScheme.grade }}:{{ selectedScheme.year }}" class="v2-btn v2-btn--outline">{{ ui.icon('download', 16) }}<span>Download current grade CSV</span></a>
-        {% endif %}
-        {% if canUploadCsv %}<a href="/curriculum/upload-scheme" class="v2-btn v2-btn--primary">{{ ui.icon('upload', 16) }}<span>Upload revised CSV</span></a>{% endif %}
-      </div>
-      {% endif %}
-    </div>
-  </section>
 
   {% if canReviewPending and selectedScheme.status == 'pending_approval' %}
   <div class="v2-alert v2-alert--warning" role="status" style="margin-bottom: var(--space-4);">
@@ -85,6 +73,18 @@
     <form method="POST" action="/curriculum/{{ selectedScheme.grade }}/{{ selectedScheme.subject | urlencode }}/withdraw-approval" class="v2-form" style="display: inline; margin-top: var(--space-3);">
       <button type="submit" class="v2-btn v2-btn--outline v2-btn--sm">{{ ui.icon('arrow-left', 14) }}<span>Withdraw approval</span></button>
     </form>
+
+    <details class="v2-details" {% if search %}open{% endif %} style="margin-top:var(--space-3);">
+      <summary>Search and lesson type</summary>
+      <form method="GET" action="/curriculum/assistant" class="v2-form" role="search" style="margin-top:var(--space-3);">
+        <input type="hidden" name="scheme" value="{{ selectedScheme.id }}">
+        <input type="hidden" name="term" value="{{ selectedTerm }}">
+        <input type="hidden" name="week" value="{{ selectedWeek if selectedWeek else 'all' }}">
+        <div class="v2-field"><label class="v2-label" for="curriculum-query">Search this scheme</label><input id="curriculum-query" type="search" name="q" class="v2-input" value="{{ search }}" maxlength="120" placeholder="Strand, outcome, activity or resource"></div>
+        <div class="v2-field"><label class="v2-label" for="lesson-type-filter">Lesson type</label><select id="lesson-type-filter" name="type" class="v2-select"><option value="all" {% if selectedType == 'all' %}selected{% endif %}>All entries</option><option value="teaching" {% if selectedType == 'teaching' %}selected{% endif %}>Teaching lessons</option><option value="assessment" {% if selectedType == 'assessment' %}selected{% endif %}>Assessments</option></select></div>
+        <div class="v2-actions"><button type="submit" class="v2-btn v2-btn--secondary">Apply filters</button><a href="/curriculum/assistant?scheme={{ selectedScheme.id }}&term={{ selectedTerm }}&week=all" class="v2-btn v2-btn--ghost">Clear</a></div>
+      </form>
+    </details>
     {% else %}
     <p class="v2-card__sub">Approve this curriculum to make it available for teaching.</p>
     <form method="POST" action="/curriculum/{{ selectedScheme.grade }}/{{ selectedScheme.subject | urlencode }}/approve" class="v2-form" style="display: inline; margin-top: var(--space-3);">
@@ -94,114 +94,32 @@
   </section>
   {% endif %}
 
-  <section class="v2-card v2-stack" aria-labelledby="assistant-picker-heading">
-    <div class="v2-section-head">
-      <h2 class="v2-section-title" id="assistant-picker-heading">Lesson Picker</h2>
-    </div>
+  <details class="v2-details v2-assistant-filter"><summary>{{ ui.icon('filter',18) }} Lesson filters</summary>
+  <section class="v2-card v2-stack v2-assistant-picker" aria-label="Lesson filters">
 
-    <form id="assistant-picker" method="GET" action="/curriculum/assistant" class="v2-form" style="margin-top: var(--space-3);">
-      <div class="v2-form-grid">
-        <div class="v2-field">
-          <label class="v2-label" for="grade">Grade</label>
-          <select id="grade" name="grade" class="v2-select" required>
-            <option value="">Select grade</option>
-            {% for grade in [0,1,2,3,4,5,6,7,8,9] %}
-            <option value="{{ grade }}" {% if gradeFilter == grade %}selected{% endif %}>{{ 'PP1 / PP2' if grade == 0 else 'Grade ' + grade }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="v2-field">
-          <label class="v2-label" for="subject">Subject</label>
-          <select id="subject" name="subject" class="v2-select" required>
-            <option value="">Select subject</option>
-            {% for subject in subjects %}
-            <option value="{{ subject.id }}" {% if subjectFilter == subject.id %}selected{% endif %}>{{ subject.name }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="v2-field">
-          <label class="v2-label" for="term">Term</label>
-          <select id="term" name="term" class="v2-select" required>
-            <option value="">All terms</option>
-            <option value="1" {% if termFilter == '1' %}selected{% endif %}>Term 1</option>
-            <option value="2" {% if termFilter == '2' %}selected{% endif %}>Term 2</option>
-            <option value="3" {% if termFilter == '3' %}selected{% endif %}>Term 3</option>
-          </select>
-        </div>
-        <div class="v2-field">
-          <label class="v2-label" for="week">Week</label>
-          <select id="week" name="week" class="v2-select" required>
-            <option value="">All weeks</option>
-            {% for week in [1,2,3,4,5,6,7,8,9,10,11,12] %}
-            <option value="{{ week }}" {% if weekFilter == week %}selected{% endif %}>Week {{ week }}</option>
-            {% endfor %}
-          </select>
-        </div>
+    <form id="assistant-picker" method="GET" action="/curriculum/assistant" class="v2-form">
+      <input type="hidden" name="scheme" value="{{ selectedScheme.id }}">
+      <div class="v2-form-grid v2-assistant-picker__grid">
+        <div class="v2-field"><label class="v2-label" for="assistant-grade">Class / grade</label><select id="assistant-grade" name="grade" class="v2-select">{% for grade in grades %}<option value="{{ grade }}" {% if grade == selectedGrade %}selected{% endif %}>{{ grade | gradeLabel }}</option>{% endfor %}</select></div>
+        <div class="v2-field"><label class="v2-label" for="assistant-subject">Subject</label><select id="assistant-subject" name="subject" class="v2-select">{% for scheme in subjectOptions %}<option value="{{ scheme.subject }}" data-grade="{{ scheme.grade }}" {% if scheme.grade != selectedScheme.grade %}hidden{% endif %} {% if scheme.subject == selectedScheme.subject and scheme.grade == selectedScheme.grade %}selected{% endif %}>{{ scheme.subject }}</option>{% endfor %}</select></div>
+        <div class="v2-field"><label class="v2-label" for="assistant-term">Term</label><select id="assistant-term" name="term" class="v2-select">{% for term in termOptions %}<option value="{{ term.term }}" {% if term.term == selectedTerm %}selected{% endif %}>Term {{ term.term }}</option>{% endfor %}</select></div>
+        <div class="v2-field"><label class="v2-label" for="assistant-week">Week</label><select id="assistant-week" name="week" class="v2-select"><option value="all" {% if not selectedWeek %}selected{% endif %}>All available</option>{% for week in weekOverview %}<option value="{{ week.week }}" {% if week.week == selectedWeek %}selected{% endif %} {% if week.locked %}disabled{% endif %}>Week {{ week.week }}{% if week.locked %} · Locked{% elif isProgressTracked %} · {{ week.completed_count }}/{{ week.lesson_count }}{% endif %}</option>{% endfor %}</select></div>
+        <div class="v2-field"><label class="v2-label" for="assistant-lesson">Lesson</label><select id="assistant-lesson" name="lesson" class="v2-select" {% if not lessons.length %}disabled{% endif %}>{% for item in lessons %}<option value="{{ item.lesson_id }}" {% if selectedLesson and item.lesson_id == selectedLesson.lesson_id %}selected{% endif %}>W{{ item.week }} · {{ item.lesson_no }} · {{ item.sub_strand | truncate(48) }}</option>{% endfor %}</select></div>
+        <div class="v2-field"><label class="v2-label" for="lesson-type">Lesson type</label><select id="lesson-type" name="type" class="v2-select"><option value="all" {% if selectedType == 'all' %}selected{% endif %}>All entries</option><option value="teaching" {% if selectedType == 'teaching' %}selected{% endif %}>Teaching lessons</option><option value="assessment" {% if selectedType == 'assessment' %}selected{% endif %}>Assessments</option></select></div>
       </div>
-      <div class="v2-actions" style="margin-top: var(--space-3);">
-        <button type="submit" class="v2-btn v2-btn--primary">{{ ui.icon('search', 18) }}<span>Find lesson</span></button>
-      </div>
+      <div class="v2-actions"><button type="submit" class="v2-btn v2-btn--primary">{{ ui.icon('book',18) }}<span>View lesson</span></button></div>
     </form>
-
-    {% if lessons and lessons.length %}
-    <section class="v2-stack" aria-labelledby="lessons-heading" style="margin-top: var(--space-4); gap: var(--space-3);">
-      <h2 class="v2-section-title" id="lessons-heading">Lessons</h2>
-      <div class="v2-only-mobile v2-stack v2-stack--sm">
-        {% for lesson in lessons %}
-        <article class="v2-card v2-panel">
-          <div class="v2-panel__head">
-            <div style="min-width: 0;">
-              <h3 class="v2-card__title">Week {{ lesson.week }}, Lesson {{ lesson.lesson_no }}: {{ lesson.title }}</h3>
-              <p class="v2-panel__sub">{{ lesson.strand }} / {{ lesson.sub_strand }}</p>
-            </div>
-          </div>
-          <p class="v2-small v2-muted" style="margin-top: var(--space-2);">{{ lesson.objective }}</p>
-          <div class="v2-actions v2-actions--end" style="margin-top: var(--space-2);">
-            <a href="/curriculum/assistant?grade={{ gradeFilter }}&subject={{ subjectFilter }}&term={{ termFilter }}&week={{ weekFilter }}&lesson={{ lesson.id }}/view" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('eye', 14) }}<span>View</span></a>
-            <a href="/curriculum/assistant?grade={{ gradeFilter }}&subject={{ subjectFilter }}&term={{ termFilter }}&week={{ weekFilter }}&lesson={{ lesson.id }}/download.docx" class="v2-btn v2-btn--secondary v2-btn--sm" download>{{ ui.icon('download', 14) }}<span>Download</span></a>
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-
-      <div class="v2-only-desktop v2-table-wrap">
-        <table class="v2-table">
-          <thead>
-            <tr>
-              <th scope="col">Week</th>
-              <th scope="col">Lesson</th>
-              <th scope="col">Title</th>
-              <th scope="col">Strand / Sub-strand</th>
-              <th scope="col" class="is-num">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for lesson in lessons %}
-            <tr>
-              <td data-label="Week">Week {{ lesson.week }}</td>
-              <td data-label="Lesson">Lesson {{ lesson.lesson_no }}</td>
-              <td data-label="Title"><strong>{{ lesson.title }}</strong></td>
-              <td data-label="Strand">{{ lesson.strand }} / {{ lesson.sub_strand }}</td>
-              <td class="is-num">
-                <div class="v2-actions v2-actions--end">
-                  <a href="/curriculum/assistant?grade={{ gradeFilter }}&subject={{ subjectFilter }}&term={{ termFilter }}&week={{ weekFilter }}&lesson={{ lesson.id }}/view" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('eye', 14) }}<span>View</span></a>
-                  <a href="/curriculum/assistant?grade={{ gradeFilter }}&subject={{ subjectFilter }}&term={{ termFilter }}&week={{ weekFilter }}&lesson={{ lesson.id }}/download.docx" class="v2-btn v2-btn--secondary v2-btn--sm" download>{{ ui.icon('download', 14) }}<span>Download</span></a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </section>
-    {% else %}
-    <div class="v2-empty v2-empty--inline" style="margin-top: var(--space-4);">
-      <span class="v2-empty__icon">{{ ui.icon('book', 22) }}</span>
-      <p class="v2-empty__title">No lessons found</p>
-      <p class="v2-empty__copy">No lessons match the current filter. Try adjusting your search criteria.</p>
-    </div>
-    {% endif %}
   </section>
+  </details>
+
+    {% if progressMessage %}
+    <div class="v2-alert v2-alert--success v2-progress-toast" role="status">{{ ui.icon('success',18) }} {{ progressMessage }}</div>
+    {% endif %}
+    {% if selectedLesson %}
+    {% include "curriculum/_assistant-lesson-fragment.njk" %}
+    {% else %}
+    {{ ui.emptyState('No lesson selected', 'Choose a grade, subject, term and week to view a complete lesson.', '', '', 'book') }}
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}
@@ -210,27 +128,48 @@
 <script>
   (function () {
     var picker = document.getElementById('assistant-picker');
-    var grade = document.getElementById('grade');
-    var subject = document.getElementById('subject');
-    if (!picker || !grade || !subject) return;
-
-    function syncSubjects() {
-      var available = [];
-      Array.prototype.forEach.call(subject.options, function (option) {
-        option.hidden = option.dataset.grade !== grade.value;
-        option.disabled = option.hidden;
-        if (!option.hidden) available.push(option);
-      });
-      if (!available.some(function (option) { return option.value === subject.value; })) {
-        subject.value = available.length ? available[0].value : '';
+    if (!picker) return;
+    var key = 'curriculum-assistant-selection-{{ user.id }}';
+    var url = new URL(location.href);
+    var fields = ['scheme', 'grade', 'subject', 'term', 'week', 'lesson', 'type'];
+    try {
+      var saved = JSON.parse(localStorage.getItem(key) || 'null');
+      var explicit = fields.some(function (field) { return url.searchParams.has(field); });
+      if (!explicit && saved) {
+        fields.forEach(function (field) { if (saved[field]) url.searchParams.set(field, saved[field]); });
+        location.replace(url.pathname + url.search);
+        return;
       }
-      return available.length > 0;
-    }
-    syncSubjects();
-    grade.addEventListener('change', function () {
-      if (syncSubjects()) picker.requestSubmit();
-    });
-    subject.addEventListener('change', function () { picker.requestSubmit(); });
+      function remember() {
+        try {
+          var selection = {};
+          new FormData(picker).forEach(function (value, field) {
+            if (fields.includes(field) && value) selection[field] = String(value);
+          });
+          if (Object.keys(selection).length) localStorage.setItem(key, JSON.stringify(selection));
+        } catch (error) {}
+      }
+      remember();
+      picker.addEventListener('change', function () { setTimeout(remember, 500); });
+      window.addEventListener('pagehide', remember);
+    } catch (error) { /* Storage may be unavailable in private browsing. */ }
+  })();
+</script>
+<script>
+  document.addEventListener('change', function (event) {
+    if (event.target.id !== 'delivery-status') return;
+    var remarks = document.getElementById('remarks');
+    if (remarks) remarks.required = event.target.value === 'completed';
+  });
+</script>
+<script>
+  (function () {
+    var picker=document.getElementById('assistant-picker'),grade=document.getElementById('assistant-grade'),subject=document.getElementById('assistant-subject'),term=document.getElementById('assistant-term'),week=document.getElementById('assistant-week'),lesson=document.getElementById('assistant-lesson'),type=document.getElementById('lesson-type'),scheme=document.querySelector('#assistant-picker input[name="scheme"]'),content=document.getElementById('assistant-selected-lesson');
+    if(!picker||!grade||!subject||!term||!week||!lesson||!type||!scheme)return;
+    function setOptions(select,items,getValue,getLabel,selected){select.replaceChildren();items.forEach(function(item){var option=document.createElement('option');option.value=String(getValue(item));option.textContent=getLabel(item);select.appendChild(option);});if(items.length)select.value=String(selected||getValue(items[0]));}
+    async function load(gradeValue,subjectValue){var params=new URLSearchParams({grade:gradeValue});if(subjectValue)params.set('subject',subjectValue);var response=await fetch('/curriculum/assistant/options?'+params.toString(),{credentials:'same-origin',headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Could not load curriculum options.');var result=await response.json();if(!result.scheme)return;scheme.value=result.scheme.id;setOptions(subject,result.subjects||[],x=>x,x=>x,result.scheme.subject);setOptions(term,(result.terms||[]).map(x=>({value:x.term,label:'Term '+x.term})),x=>x.value,x=>x.label,result.selectedTerm);setOptions(week,[{value:'all',label:'All available'}].concat((result.weeks||[]).map(x=>({value:x.week,label:'Week '+x.week+(x.locked?' · Locked':'')}))),x=>x.value,x=>x.label,result.selectedWeek||'all');setOptions(lesson,result.lessons||[],x=>x.lesson_id,x=>('W'+x.week+' · '+x.lesson_no+' · '+String(x.sub_strand||'').slice(0,48)),result.selectedLesson||'');if(result.lessonHtml){var holder=document.createElement('div');holder.innerHTML=result.lessonHtml;var fragment=holder.querySelector('#assistant-selected-lesson');if(fragment&&content){content.replaceWith(fragment);content=fragment;}}var url=new URL(location.href);url.searchParams.set('scheme',result.scheme.id);url.searchParams.set('grade',gradeValue);url.searchParams.set('subject',result.scheme.subject);url.searchParams.set('term',String(result.selectedTerm||''));url.searchParams.set('week',String(result.selectedWeek||'all'));url.searchParams.set('type','all');history.replaceState({},'',url.pathname+url.search);}
+    grade.addEventListener('change',async function(){try{await load(grade.value,'');}catch(e){console.error(e);}});
+    subject.addEventListener('change',async function(){try{await load(grade.value,subject.value);}catch(e){console.error(e);}});
   })();
 </script>
 {% endblock %}

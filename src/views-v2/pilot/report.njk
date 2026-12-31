@@ -15,7 +15,7 @@
     </div>
     <div class="v2-page-head__actions">
       <form method="POST" action="/pilot/seed" class="v2-form" style="display: inline;">
-        <button type="submit" class="v2-btn v2-btn--secondary">{{ ui.icon('database', 18) }}<span>Seed Feedback Items</span></button>
+        <button type="submit" class="v2-btn v2-btn--secondary">{{ ui.icon('table', 18) }}<span>Seed Feedback Items</span></button>
       </form>
       <form method="POST" action="/pilot/generate" class="v2-form" style="display: inline;">
         <button type="submit" class="v2-btn v2-btn--primary">{{ ui.icon('file', 18) }}<span>Generate Draft Report</span></button>
@@ -90,7 +90,7 @@
     <h2 class="v2-card__title">No Pilot Report Generated Yet</h2>
     <p class="v2-card__sub" style="max-width: 500px; margin: var(--space-3) auto var(--space-5);">Click "Seed Feedback Items" to populate the requirements from the {{ schoolName }} pilot review, then click "Generate Draft Report".</p>
     <form method="POST" action="/pilot/seed" class="v2-form" style="display: inline;">
-      <button type="submit" class="v2-btn v2-btn--primary v2-btn--lg">{{ ui.icon('database', 18) }}<span>Seed Feedback Items Now</span></button>
+      <button type="submit" class="v2-btn v2-btn--primary v2-btn--lg">{{ ui.icon('table', 18) }}<span>Seed Feedback Items Now</span></button>
     </form>
   </section>
   {% endif %}

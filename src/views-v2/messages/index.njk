@@ -5,18 +5,12 @@
 
 {% block content %}
 <div class="v2-stack v2-stack--lg">
-  <header class="v2-page-head">
-    <div class="v2-page-head__copy">
-      <a href="/dashboard" class="v2-panel__link" style="margin-bottom: var(--space-2);">{{ ui.icon('arrow-left', 15) }}<span>Back to Dashboard</span></a>
-      <p class="v2-eyebrow">Messages</p>
-      <h1 class="v2-page-title">{% if isAdmin %}Private Messages — Inbox{% else %}Message School Administration{% endif %}</h1>
-      <p class="v2-page-sub">
-        {% if isAdmin %}
-        Anonymous messages from teaching staff. Only the Director and Head Teacher can read or reply to them.
-        {% else %}
-        Message the Director and Head Teacher anonymously and use your access code to check for replies.
-        {% endif %}
-      </p>
+  <header class="v2-hero" aria-labelledby="messages-title">
+    <div>
+      <a href="/dashboard" class="v2-hero-back">{{ ui.icon('arrow-left',15) }} Back to Dashboard</a>
+      <p class="v2-hero__eyebrow">Messages</p>
+      <h1 class="v2-hero__title" id="messages-title">{% if isAdmin %}Private Messages — Inbox{% else %}Message School Administration{% endif %}</h1>
+      <p class="v2-hero__sub">{% if isAdmin %}Anonymous messages from teaching staff.{% else %}Send an anonymous message to school leadership.{% endif %}</p>
     </div>
   </header>
 
@@ -54,7 +48,7 @@
           {% endif %}
           {% if item.status != 'archived' %}
           <form method="POST" action="/messages/{{ item.id }}/archive" class="v2-form" style="display: inline;">
-            <button type="submit" class="v2-btn v2-btn--ghost v2-btn--sm">{{ ui.icon('archive', 14) }}<span>Archive</span></button>
+            <button type="submit" class="v2-btn v2-btn--ghost v2-btn--sm">{{ ui.icon('bookmark', 14) }}<span>Archive</span></button>
           </form>
           {% endif %}
         </div>
@@ -76,7 +70,7 @@
 
       {% if item.can_reply %}
       <details class="v2-details" style="margin-top: var(--space-4);">
-        <summary>{{ ui.icon('reply', 16) }}<span>Reply privately to sender</span></summary>
+        <summary>{{ ui.icon('arrow-left', 16) }}<span>Reply privately to sender</span></summary>
         <form method="POST" action="/messages/{{ item.id }}/reply" class="v2-form" style="margin-top: var(--space-3);">
           <div class="v2-field">
             <label class="v2-label" for="reply-{{ item.id }}">Your reply</label>

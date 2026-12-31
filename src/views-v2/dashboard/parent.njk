@@ -5,7 +5,7 @@
 {% block title %}Parent Dashboard - {{ schoolName }}{% endblock %}
 
 {% block content %}
-<div class="v2-stack v2-stack--lg">
+<div class="v2-stack v2-stack--lg v2-dashboard">
   {{ parts.hero(
     'Parent / guardian portal · ' ~ year,
     'Good day, ' ~ user.full_name,
@@ -54,7 +54,7 @@
           </div>
           <div class="v2-child__actions">
             <a href="/exams/my-results?learner_id={{ ch.id }}" class="v2-btn v2-btn--primary v2-btn--sm">Results &amp; Report Card</a>
-            <a href="/finance/my-statement?learner_id={{ ch.id }}" class="v2-btn v2-btn--secondary v2-btn--sm">Fee Statement</a>
+            <a data-modal-page="Fee statement and payment" href="/finance/my-statement?learner_id={{ ch.id }}" class="v2-btn v2-btn--secondary v2-btn--sm">Fee Statement</a>
             <a href="/attendance/learner/me?learner_id={{ ch.id }}" class="v2-btn v2-btn--secondary v2-btn--sm">Attendance</a>
           </div>
         </article>

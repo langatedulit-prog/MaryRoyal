@@ -12,6 +12,7 @@ const {
 } = require('../middleware/auth');
 const { getCurrentSchoolYear } = require('../lib/school-year');
 const { generateReceiptPdf } = require('../lib/receipt-pdf');
+const { createMonthlyFinanceReport } = require('../lib/monthly-finance-report-pdf');
 const { generateReceiptNumber } = require('../lib/receipt-number');
 const { isMpesaConfigured } = require('../lib/mpesa-daraja');
 const {
@@ -912,6 +913,34 @@ router.get('/balances', requireAuth, canViewFinance, async (req, res, next) => {
 });
 
 // ---------------------------------------------------------------------------
+// GET /finance/reports/monthly/:year/:month/pdf - Monthly collections and fee schedules
+router.get('/reports/monthly/:year/:month/pdf', requireAuth, canViewFinance, async (req, res, next) => {
+  try {
+    const year = Number(req.params.year);
+    const month = Number(req.params.month);
+    if (!Number.isInteger(year) || year < 2000 || year > 2100 ||
+        !Number.isInteger(month) || month < 1 || month > 12) {
+      return res.status(400).send('Choose a valid year and month.');
+    }
+    const payments = await queryAll(
+      `SELECT TO_CHAR(p.payment_date, 'DD Mon YYYY') AS day, p.amount, p.method, p.fee_section,
+              l.full_name AS learner_name, c.name AS class_name
+       FROM payments p JOIN learners l ON l.id = p.learner_id
+       LEFT JOIN classes c ON c.id = l.class_id
+       WHERE p.payment_date >= make_date($1, $2, 1)
+         AND p.payment_date < make_date($1, $2, 1) + INTERVAL '1 month'
+       ORDER BY p.payment_date, l.full_name`, [year, month]
+    );
+    const feeStructures = await queryAll(
+      `SELECT fs.term, fs.amount, c.name AS class_name FROM fee_structures fs
+       JOIN classes c ON c.id = fs.class_id WHERE fs.year = $1
+       ORDER BY fs.term, c.grade, c.name`, [year]
+    );
+    const pdf = await createMonthlyFinanceReport({ year, month, payments, feeStructures });
+    res.type('application/pdf').attachment(`Finance_${year}_${String(month).padStart(2, '0')}.pdf`).send(pdf);
+  } catch (err) { next(err); }
+});
+
 // GET /finance/reports - Finance reports by class and term
 // ---------------------------------------------------------------------------
 router.get('/reports', requireAuth, canViewFinance, async (req, res, next) => {

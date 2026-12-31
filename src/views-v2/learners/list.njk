@@ -5,14 +5,20 @@
 
 {% block content %}
 <div class="v2-stack v2-stack--lg">
-  {% if user.role in ['secretary', 'deputy', 'senior_teacher', 'head_teacher', 'director'] %}
-  {{ ui.pageHeader('Learners directory', 'Student records', 'Total enrolled active learners: ' ~ total, '/learners/admit', 'Admit new learner', 'add') }}
-  {% else %}
-  {{ ui.pageHeader('Learners directory', 'Student records', 'Total enrolled active learners: ' ~ total) }}
-  {% endif %}
+  <header class="v2-hero" aria-labelledby="learners-title">
+    <div>
+      <p class="v2-hero__eyebrow">Student records</p>
+      <h1 class="v2-hero__title" id="learners-title">Learners directory</h1>
+      <p class="v2-hero__sub">{{ total }} active learners</p>
+    </div>
+    {% if user.role in ['secretary', 'deputy', 'senior_teacher', 'head_teacher', 'director'] %}
+    <div class="v2-hero__actions"><a href="/learners/admit" class="v2-btn v2-btn--primary">{{ ui.icon('add',18) }}<span>Admit new learner</span></a></div>
+    {% endif %}
+  </header>
 
   <section class="v2-card v2-card--pad" aria-label="Filter learners">
-    <form method="GET" action="/learners" class="v2-filter-bar v2-filter-bar--3">
+    <details class="v2-filter-disclosure"><summary>{{ ui.icon('filter', 18) }} <span>Filters</span></summary>
+<form data-live-filter method="GET" action="/learners" class="v2-filter-bar v2-filter-bar--3">
       <div class="v2-field">
         <label class="v2-label" for="search">Search</label>
         <input type="text" id="search" name="search" class="v2-input" placeholder="Name or admission number" value="{{ search }}">
@@ -31,6 +37,7 @@
         {% if search or classId %}<a href="/learners" class="v2-btn v2-btn--secondary">Clear</a>{% endif %}
       </div>
     </form>
+</details>
   </section>
 
   {% if learners and learners.length > 0 %}

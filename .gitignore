@@ -10,3 +10,11 @@ test-results/
 playwright-report/
 uploads/
 supabase/.temp/
+
+# Local browser captures and test artifacts
+/cookies-*.txt
+/*-current.html
+/login-v2-live.html
+/result-probe.html
+/.rebuild-shots/
+/capacitor-app/artifacts/

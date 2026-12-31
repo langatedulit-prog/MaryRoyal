@@ -4,19 +4,18 @@
 {% block bodyClass %}v2-auth-body{% endblock %}
 
 {% block content %}
-<div class="v2-auth">
-  <section class="v2-auth__brand" aria-labelledby="welcome-title">
+<div class="v2-auth v2-login">
+  <aside class="v2-auth__brand v2-auth__brand--photo" aria-labelledby="welcome-title">
     <div class="v2-auth__mark">
       <img src="/static/img/logo.webp" alt="" width="44" height="44">
       <span>{{ schoolName }}</span>
     </div>
     <div class="v2-auth__pitch">
-      <span class="v2-auth__kicker">Nurturing Excellence Through CBE</span>
       <h1 id="welcome-title">Learning with purpose.<br>Growing with confidence.</h1>
-      <p>A connected school community, from Playgroup to Grade 9.</p>
+      <p>Nurturing Excellence Through CBE</p>
     </div>
-    <p class="v2-auth__foot">School records are managed by {{ schoolName }}.</p>
-  </section>
+    <p class="v2-auth__foot">A connected school community, from Playgroup to Grade 9.</p>
+  </aside>
 
   <section class="v2-auth__panel" aria-labelledby="sign-in-title">
     <div class="v2-auth__card">
@@ -61,10 +60,11 @@
       <div class="v2-auth__alt">
         <span class="v2-muted">Need help signing in? Contact the school office.</span>
       </div>
-      <p class="v2-xs v2-muted" style="border-top: 1px solid var(--color-border); padding-top: var(--space-4);">
+
+    </div>
+      <p class="v2-login__privacy v2-xs v2-muted">
         School records are managed by {{ schoolName }}. <a href="/privacy">Read the privacy notice</a>
       </p>
-    </div>
   </section>
 </div>
 {% endblock %}

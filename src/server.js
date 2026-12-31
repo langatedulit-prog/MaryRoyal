@@ -94,6 +94,10 @@ const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 const PDFJS_VERSION = require('pdfjs-dist/package.json').version;
 app.locals.pdfjsStaticPath = `/static/pdfjs/${PDFJS_VERSION}`;
 const assetVersionHash = crypto.createHash('sha256');
+for (const file of ['v2/css/tokens.css', 'v2/css/app.css', 'v2/js/app.js', 'v2/js/live-data.js', 'v2/js/workspace-tools.js', 'v2/icons.svg']) {
+  assetVersionHash.update(file).update('\0');
+  try { assetVersionHash.update(fs.readFileSync(path.join(PUBLIC_DIR, file))); } catch (_) { /* optional v2 asset */ }
+}
 for (const file of ['css/workspace.css', 'css/style.css', 'css/learning.css', 'css/curriculum-workspace.css', 'css/exams.css', 'css/finance-documents.css', 'css/scheme-review.css', 'css/leave-mobile.css', 'css/mobile-tokens.css', 'css/mobile-shell.css', 'css/mobile-components.css', 'css/shared-shell.css', 'css/shared-components.css', 'js/app.js', 'js/global-search.js', 'js/mobile-app.js', 'js/shared-shell.js', 'js/learning-assignment-form.js', 'js/learning-hub-preview.js', 'js/scheme-pdf-preview.js', 'js/live-classroom.js']) {
   assetVersionHash.update(file).update('\0');
   try { assetVersionHash.update(fs.readFileSync(path.join(PUBLIC_DIR, file))); }
@@ -596,6 +600,22 @@ const learningRoutes = require('./routes/learning');
 const learningCourseRoutes = require('./routes/learning-courses');
 const liveClassroomRoutes = require('./routes/live-classrooms');
 const globalSearchRoutes = require('./routes/global-search');
+
+// Return just the page content for enhanced list filters.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.get('X-MRS-Fragment') !== 'main') return next();
+  const render = res.render.bind(res);
+  res.render = (view, options, callback) => {
+    if (typeof options === 'function' || callback) return render(view, options, callback);
+    return render(view, options, (error, html) => {
+      if (error) return next(error);
+      const main = html.match(/<main\b[^>]*\bid="main"[^>]*>[\s\S]*?<\/main>/i);
+      if (!main) return res.status(500).send('Page content unavailable.');
+      res.set('Cache-Control', 'private, no-store').type('html').send(main[0]);
+    });
+  };
+  next();
+});
 
 app.use('/', authRoutes);
 app.use('/dashboard', dashboardRoutes);

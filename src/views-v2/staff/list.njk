@@ -8,7 +8,8 @@
   {{ ui.pageHeader('Staff directory', 'People', 'Academic and administrative staff members of ' ~ schoolName ~ '.', '/staff/create' if canCreate else '', 'Add new staff', 'add') }}
 
   <section class="v2-card v2-card--pad" aria-label="Filter staff">
-    <form method="GET" action="/staff" class="v2-filter-bar">
+    <details class="v2-filter-disclosure"><summary>{{ ui.icon('filter', 18) }} <span>Filters</span></summary>
+<form data-live-filter method="GET" action="/staff" class="v2-filter-bar">
       <div class="v2-field">
         <label class="v2-label" for="search">Search staff</label>
         <input type="text" id="search" name="search" class="v2-input" placeholder="Search by name..." value="{{ search }}">
@@ -30,6 +31,7 @@
         {% if search or roleFilter %}<a href="/staff" class="v2-btn v2-btn--secondary">Clear</a>{% endif %}
       </div>
     </form>
+</details>
   </section>
 
   {% if staff and staff.length > 0 %}

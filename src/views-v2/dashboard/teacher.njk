@@ -5,7 +5,7 @@
 {% block title %}Teacher Dashboard - {{ schoolName }}{% endblock %}
 
 {% block content %}
-<div class="v2-stack v2-stack--lg">
+<div class="v2-stack v2-stack--lg v2-dashboard">
   {{ parts.hero(
     ('Senior teacher workspace' if user.role == 'senior_teacher' else 'Teacher workspace') ~ ' · ' ~ year,
     'Good day, ' + user.full_name,

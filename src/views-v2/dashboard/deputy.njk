@@ -7,7 +7,7 @@
 {% block content %}
 {% set approvals = extraData.academicApprovals %}
 {% set approvalTotal = approvals.curriculumDesigns + approvals.schemePdfs + approvals.schemes + approvals.recordsOfWork if approvals else 0 %}
-<div class="v2-stack v2-stack--lg">
+<div class="v2-stack v2-stack--lg v2-dashboard">
   {{ parts.hero(
     'Deputy principal · academics & operations',
     'Good day, ' ~ user.full_name,

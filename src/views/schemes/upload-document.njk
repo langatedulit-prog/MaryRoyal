@@ -135,7 +135,14 @@
           method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(metadata)
         });
         const signed = await signedResponse.json().catch(() => ({}));
-        if (!signedResponse.ok) throw new Error(signed.error || 'Could not prepare a secure PDF upload.');
+        if (!signedResponse.ok) {
+          if (signedResponse.status === 503) {
+            setProgress('Secure storage is unavailable. Uploading through the server instead…');
+            form.submit();
+            return;
+          }
+          throw new Error(signed.error || 'Could not prepare a secure PDF upload.');
+        }
         await directUpload(signed.signedUrl, file);
         setProgress('Upload complete. Adding the PDF to the scheme library…');
         setBusy(true, 'Saving to scheme library…');

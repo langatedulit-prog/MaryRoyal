@@ -318,6 +318,12 @@
       }
       dismiss(document.getElementById('flash-banner'));
       dismiss(document.getElementById('flash-banner-err'));
+      document.querySelectorAll('.mrs-toast.mrs-toast--show').forEach(function (toast) {
+        window.setTimeout(function () {
+          toast.classList.remove('mrs-toast--show');
+          window.setTimeout(function () { toast.remove(); }, 250);
+        }, 5000);
+      });
     })();
   </script>
   {% block scripts %}{% endblock %}

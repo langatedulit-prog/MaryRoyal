@@ -1,0 +1,17 @@
+{
+  "name": "mrs-capacitor-local",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "configure:local": "node scripts/configure-local.cjs",
+    "sync:android": "cap sync android",
+    "build:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-local.ps1"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.0.0",
+    "@capacitor/core": "8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.0.0"
+  }
+}

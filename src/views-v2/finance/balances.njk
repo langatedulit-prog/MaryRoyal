@@ -18,7 +18,8 @@
   </header>
 
   <section class="v2-card v2-card--pad v2-form" aria-label="Filter balances" style="margin-bottom: var(--space-5);">
-    <form method="GET" action="/finance/balances" class="v2-filter-bar v2-filter-bar--4">
+    <details class="v2-filter-disclosure"><summary>{{ ui.icon('filter', 18) }} <span>Filters</span></summary>
+<form data-live-filter method="GET" action="/finance/balances" class="v2-filter-bar v2-filter-bar--4">
       <div class="v2-field">
         <label class="v2-label" for="search-input">Search Learner</label>
         <input type="text" name="q" id="search-input" value="{{ search }}" class="v2-input" placeholder="Name or Adm No...">
@@ -49,6 +50,7 @@
         <button type="submit" class="v2-btn v2-btn--primary">{{ ui.icon('filter', 18) }}<span>Apply Filters</span></button>
       </div>
     </form>
+</details>
   </section>
 
   <section class="v2-card v2-stack" aria-labelledby="balances-heading">

@@ -5,33 +5,30 @@
 {% block title %}Director Dashboard - {{ schoolName }}{% endblock %}
 
 {% block content %}
-<div class="v2-stack v2-stack--lg">
+<div class="v2-stack v2-stack--lg v2-dashboard">
   {{ parts.hero(
     'Director · executive overview',
     'Executive overview',
-    'Welcome back, ' ~ user.full_name ~ '. School-wide metrics and what needs a decision.',
-    '/exams', 'Academic reports', 'results'
+    'Welcome back, ' ~ user.full_name ~ '. School-wide metrics and what needs a decision.'
   ) }}
 
   <nav class="v2-subnav" aria-label="Dashboard sections">
     <a href="/dashboard" class="v2-chip is-active" aria-current="page">Overview</a>
     <a href="/finance/reports" class="v2-chip">Financial statements</a>
-    <a href="/audit" class="v2-chip">Audit logs</a>
+    <a href="/curriculum/dashboard" class="v2-chip">Academics</a>
   </nav>
 
-  <section aria-label="School metrics">
+  <section aria-label="School metrics" data-live-url="/dashboard/metrics-data">
     <div class="v2-grid v2-grid--stats">
-      {{ parts.stat('Active learners', counts.learners, 'Currently enrolled', 'learners', 'brand', '/learners', 'View directory') }}
-      {{ parts.stat('School staff', counts.staff, 'Teaching and administration', 'staff', 'brand', '/staff', 'Manage staff') }}
-      {{ parts.stat('Total classes', counts.classes, 'Streams across all grades', 'classes', 'brand', '/classes', 'View streams') }}
-      {{ parts.stat('Pending feedback', pendingFeedbackCount, 'Anonymous messages to review', 'feedback', 'warning' if pendingFeedbackCount > 0 else 'success', '/feedback/manage', 'Anonymous inbox') }}
+      {{ parts.stat('Active learners', counts.learners, 'Currently enrolled', 'learners', 'brand', '/learners', 'View directory', 'learners') }}
+      {{ parts.stat('School staff', counts.staff, 'Teaching and administration', 'staff', 'gold', '/staff', 'Manage staff', 'staff') }}
+      {{ parts.stat('Total classes', counts.classes, 'Streams across all grades', 'classes', 'success', '/classes', 'View streams', 'classes') }}
+      {{ parts.stat('Pending feedback', pendingFeedbackCount, 'Anonymous messages to review', 'feedback', 'warning' if pendingFeedbackCount > 0 else 'success', '/feedback/manage', 'Anonymous inbox', 'feedback') }}
+
     </div>
   </section>
 
-  <section aria-label="Curriculum coverage">
-    {{ ui.sectionHead('Curriculum coverage', 'Progress by subject across the school') }}
-    {{ parts.subjectProgress(subjectProgress) }}
-  </section>
+  {{ parts.leadershipLinks('director') }}
 
   <section aria-label="Decision queue">
     {{ ui.sectionHead('Decision queue', 'Items waiting on leadership') }}
@@ -72,6 +69,11 @@
       </section>
 
     </div>
+  </section>
+
+  <section aria-label="Curriculum coverage">
+    {{ ui.sectionHead('Curriculum coverage', 'Progress by subject across the school') }}
+    {{ parts.subjectProgress(subjectProgress) }}
   </section>
 
   <section aria-label="Recent system activity">

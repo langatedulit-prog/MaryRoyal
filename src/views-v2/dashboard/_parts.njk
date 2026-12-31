@@ -6,11 +6,11 @@
 {% import "partials/ui.njk" as ui %}
 
 {% macro hero(eyebrow, title, subtitle, primaryHref='', primaryLabel='', primaryIcon='', secondaryHref='', secondaryLabel='', secondaryIcon='') %}
-<section class="v2-hero">
-  <div class="v2-stack v2-stack--sm" style="position: relative; z-index: 1; gap: var(--space-2);">
+<header class="v2-hero v2-dashboard-heading">
+  <div class="v2-stack v2-stack--sm v2-dashboard-heading__copy">
     <p class="v2-hero__eyebrow">{{ eyebrow }}</p>
     <h1 class="v2-hero__title">{{ title }}</h1>
-    <p class="v2-hero__sub">{{ subtitle }}</p>
+    {% if subtitle %}<p class="v2-hero__sub">{{ subtitle }}</p>{% endif %}
   </div>
   {% if primaryHref or secondaryHref %}
   <div class="v2-hero__actions">
@@ -18,18 +18,18 @@
     {% if secondaryHref %}<a href="{{ secondaryHref }}" class="v2-btn v2-btn--secondary">{{ ui.icon(secondaryIcon or 'arrow-right', 18) }}<span>{{ secondaryLabel }}</span></a>{% endif %}
   </div>
   {% endif %}
-</section>
+</header>
 {% endmacro %}
 
-{% macro stat(label, value, meta, iconName, tone='brand', href='', linkLabel='') %}
+{% macro stat(label, value, meta, iconName, tone='brand', href='', linkLabel='', liveField='') %}
 <article class="v2-stat v2-stat--{{ tone }}">
   <div class="v2-stat__top">
     <span class="v2-stat__label">{{ label }}</span>
     <span class="v2-stat__icon">{{ ui.icon(iconName or 'chart-line', 18) }}</span>
   </div>
-  <div class="v2-stat__value">{{ value }}</div>
+  <div class="v2-stat__value" {% if liveField %}data-live-field="{{ liveField }}"{% endif %}>{{ value }}</div>
   {% if meta %}<div class="v2-stat__meta">{{ meta }}</div>{% endif %}
-  {% if href %}<a href="{{ href }}" class="v2-stat__link">{{ linkLabel or 'View' }}{{ ui.icon('arrow-right', 15) }}</a>{% endif %}
+  {% if href %}<a href="{{ href }}" class="v2-stat__hit" aria-label="{{ linkLabel or label }}"><span class="v2-sr">{{ linkLabel or label }}</span></a>{% endif %}
 </article>
 {% endmacro %}
 
@@ -137,4 +137,19 @@
   </div>
   {% endfor %}
 </div>
+{% endmacro %}
+
+{% macro leadershipLinks(role) %}
+{% set links = [{"label":"Learners","href":"/learners","icon":"learners"},{"label":"Staff","href":"/staff","icon":"staff"},{"label":"Exams","href":"/exams","icon":"exams"},{"label":"Finance","href":"/finance","icon":"finance"},{"label":"Attendance","href":"/attendance/dashboard","icon":"attendance"},{"label":"Curriculum","href":"/curriculum/dashboard","icon":"curriculum"},{"label":"Welfare","href":"/welfare","icon":"wallet"},{"label":"Leave","href":"/leave","icon":"leave"}] if role == 'director' else [{"label":"Curriculum","href":"/curriculum/dashboard","icon":"curriculum"},{"label":"Approvals","href":"/curriculum","icon":"list-check"},{"label":"Exams","href":"/exams","icon":"exams"},{"label":"Attendance","href":"/attendance/dashboard","icon":"attendance"},{"label":"Lesson plans","href":"/lesson-plans","icon":"lesson-plans"},{"label":"Schemes","href":"/schemes","icon":"schemes"},{"label":"Staff","href":"/staff","icon":"staff"},{"label":"Leave","href":"/leave","icon":"leave"}] %}
+<section class="v2-leadership-links" aria-label="Quick access">
+  <h2 class="v2-section-title">Quick access</h2>
+  <div class="v2-leadership-grid">
+    {% for link in links %}
+    <a href="{{ link.href }}" class="v2-leadership-link">
+      <span class="v2-leadership-link__icon">{{ ui.icon(link.icon, 20) }}</span>
+      <span>{{ link.label }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
 {% endmacro %}

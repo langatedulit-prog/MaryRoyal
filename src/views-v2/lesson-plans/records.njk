@@ -23,7 +23,8 @@
 
   {# Plain GET form: changing any select submits immediately; the button is the no-JS fallback. #}
   <section class="v2-card v2-card--pad v2-no-print" aria-label="Filter records">
-    <form method="GET" action="/lesson-plans/records" class="v2-filter-bar" id="recordFilterForm" data-v2-auto-submit>
+    <details class="v2-filter-disclosure"><summary>{{ ui.icon('filter', 18) }} <span>Filters</span></summary>
+<form data-live-filter method="GET" action="/lesson-plans/records" class="v2-filter-bar" id="recordFilterForm">
       <div class="v2-field">
         <label class="v2-label" for="class_id">Class</label>
         <select id="class_id" name="class_id" class="v2-select">
@@ -61,8 +62,12 @@
         <button type="submit" class="v2-btn v2-btn--primary">{{ ui.icon('filter', 14) }}<span>View Record</span></button>
       </div>
     </form>
+</details>
   </section>
 
+  {% if planSaved %}
+  <div class="v2-alert v2-alert--success v2-no-print" role="status">{{ ui.icon('success', 18) }} Lesson plan saved and available here.</div>
+  {% endif %}
   {% if saved %}
   <div class="v2-alert v2-alert--success v2-no-print" role="status">
     {{ ui.icon('success', 18) }}
@@ -94,9 +99,9 @@
         <h2 class="v2-empty__title">No records yet</h2>
         <p class="v2-empty__copy">
           {% if isTeachingStaff %}
-          No lesson delivery records found for {{ targetClass.name if targetClass else 'this class' }} and {{ targetSubject.name if targetSubject else 'this learning area' }}. Record delivery in Curriculum Assistant to add it here.
+          No lesson plans or delivery records found for {{ targetClass.name if targetClass else 'this class' }} and {{ targetSubject.name if targetSubject else 'this learning area' }}. Record delivery in Curriculum Assistant to add it here.
           {% else %}
-          No approved lesson plans found for {{ targetClass.name if targetClass else 'this class' }} and {{ targetSubject.name if targetSubject else 'this learning area' }}.
+          No saved lesson plans found for {{ targetClass.name if targetClass else 'this class' }} and {{ targetSubject.name if targetSubject else 'this learning area' }}.
           {% endif %}
         </p>
       </div>
@@ -134,7 +139,7 @@
               {% if rec.covered_on %}<span>{{ rec.covered_on | date }}</span>{% endif %}
               {% if rec.rescheduled_to %}<span>New date: {{ rec.rescheduled_to | date }}</span>{% endif %}
             {% else %}
-              {% if rec.covered_on %}<span class="v2-badge v2-badge--success">Covered &middot; {{ rec.covered_on | date }}</span>{% else %}<span class="v2-badge v2-badge--warning">In Progress</span>{% endif %}
+              {% if rec.covered_on %}<span class="v2-badge v2-badge--success">Covered &middot; {{ rec.covered_on | date }}</span>{% else %}<span class="v2-badge v2-badge--info">Planned</span>{% endif %}
             {% endif %}
           </div>
           <div class="v2-doc__cell">
@@ -146,6 +151,7 @@
           <div class="v2-doc__cell">
             <span class="v2-doc__label">Teacher</span>
             <span>{{ rec.teacher_name }}</span>
+            {% if rec.record_source == 'lesson_plan' and rec.id %}<a class="v2-panel__link v2-no-print" href="/lesson-plans/{{ rec.id }}">Open plan</a>{% endif %}
           </div>
         </article>
 

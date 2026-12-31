@@ -15,7 +15,8 @@
       </div>
     </div>
 
-    <form method="GET" action="/learners/parents" class="v2-filter-bar" role="search">
+    <details class="v2-filter-disclosure"><summary>{{ ui.icon('filter', 18) }} <span>Filters</span></summary>
+<form data-live-filter method="GET" action="/learners/parents" class="v2-filter-bar" role="search">
       <div class="v2-field">
         <label class="v2-label" for="parent-search">Search parents and guardians</label>
         <input class="v2-input" type="search" id="parent-search" name="search" value="{{ search }}" placeholder="Search name, phone, email or username">
@@ -25,6 +26,7 @@
         {% if search %}<a class="v2-btn v2-btn--secondary" href="/learners/parents">Clear</a>{% endif %}
       </div>
     </form>
+</details>
 
     {% if parents and parents.length > 0 %}
     <div class="v2-only-mobile v2-stack">

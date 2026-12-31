@@ -25,6 +25,7 @@
     </div>
     <div class="v2-profile-hero__actions">
       {% if canEditProfile %}<a href="/staff/{{ staff.id }}/edit" class="v2-btn v2-btn--primary">{{ ui.icon('edit', 18) }}<span>Edit profile</span></a>{% endif %}
+      {% if user.id == staff.id %}<a href="/accounts/change-password" class="v2-btn v2-btn--secondary">{{ ui.icon('lock',18) }}<span>Change password</span></a>{% endif %}
       {% if canResetStaff %}
       <form method="POST" action="/accounts/{{ staff.id }}/reset-password" data-v2-confirm="Reset the password for {{ staff.full_name }}? Their current session will end.">
         <button type="submit" class="v2-btn v2-btn--secondary">{{ ui.icon('key', 18) }}<span>Reset password</span></button>

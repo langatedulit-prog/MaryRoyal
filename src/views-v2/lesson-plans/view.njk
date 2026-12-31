@@ -14,11 +14,6 @@
     </div>
     <div class="v2-page-head__actions" style="flex-wrap: wrap; gap: var(--space-2);">
       <span class="v2-badge v2-badge--{{ 'success' if plan.status == 'approved' else ('info' if plan.status == 'submitted' else ('danger' if plan.status == 'returned' else ('success' if plan.status == 'saved' else 'warning'))) }}" style="font-size: var(--text-base); padding: var(--space-2) var(--space-3);">{{ plan.status | capitalize }}</span>
-      {% if isOwner and plan.status in ['draft', 'saved', 'returned'] %}
-      <form method="POST" action="/lesson-plans/{{ plan.id }}/submit" class="v2-form" style="display: inline;">
-        <button type="submit" class="v2-btn v2-btn--primary v2-btn--sm">{{ ui.icon('send', 14) }}<span>Submit for Approval</span></button>
-      </form>
-      {% endif %}
       {% if canReview and plan.status == 'submitted' and user.id != plan.teacher_id %}
       <form method="POST" action="/lesson-plans/{{ plan.id }}/approve" class="v2-form" style="display: inline;">
         <button type="submit" class="v2-btn v2-btn--success v2-btn--sm">{{ ui.icon('check', 14) }}<span>Approve Plan</span></button>
@@ -34,7 +29,7 @@
       {% endif %}
       {% if plan.status == 'approved' %}
       <form method="POST" action="/lesson-plans/{{ plan.id }}/new-version" class="v2-form" style="display: inline;">
-        <button type="submit" class="v2-btn v2-btn--outline v2-btn--sm">{{ ui.icon('copy', 14) }}<span>Create new version</span></button>
+        <button type="submit" class="v2-btn v2-btn--outline v2-btn--sm">{{ ui.icon('file-copy', 14) }}<span>Create new version</span></button>
       </form>
       {% endif %}
     </div>

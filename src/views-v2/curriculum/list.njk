@@ -28,7 +28,8 @@
       <span class="v2-badge v2-badge--info">{{ total }} document{{ '' if total == 1 else 's' }}</span>
     </div>
 
-    <form method="GET" action="/curriculum" class="v2-card v2-card--pad v2-form v2-filter-bar v2-filter-bar--4" style="margin-top: var(--space-3);">
+    <details class="v2-filter-disclosure"><summary>{{ ui.icon('filter', 18) }} <span>Filters</span></summary>
+<form data-live-filter method="GET" action="/curriculum" class="v2-card v2-card--pad v2-form v2-filter-bar v2-filter-bar--4" style="margin-top: var(--space-3);">
       <div class="v2-field">
         <label class="v2-label" for="q">Search</label>
         <input type="search" id="q" name="q" class="v2-input" value="{{ search }}" placeholder="Grade or subject">
@@ -54,6 +55,7 @@
         <a href="/curriculum" class="v2-btn v2-btn--secondary">Clear</a>
       </div>
     </form>
+</details>
 
     {% if sources.length > 0 %}
     <!-- Mobile card view -->
