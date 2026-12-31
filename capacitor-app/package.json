@@ -5,7 +5,8 @@
   "scripts": {
     "configure:local": "node scripts/configure-local.cjs",
     "sync:android": "cap sync android",
-    "build:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-local.ps1"
+    "build:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-local.ps1",
+    "build:live": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-live.ps1"
   },
   "dependencies": {
     "@capacitor/android": "8.0.0",

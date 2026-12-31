@@ -11,7 +11,9 @@ android {
     namespace = "com.maryroyal.school.local"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.maryroyal.school.local"
+        applicationId (System.getenv('MRS_LIVE_BUILD') == '1' ? 'com.maryroyal.school' : 'com.maryroyal.school.local')
+        resValue 'string', 'app_name', System.getenv('MRS_LIVE_BUILD') == '1' ? 'Mary Royal' : 'MRS Local'
+        resValue 'string', 'title_activity_main', System.getenv('MRS_LIVE_BUILD') == '1' ? 'Mary Royal' : 'MRS Local'
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

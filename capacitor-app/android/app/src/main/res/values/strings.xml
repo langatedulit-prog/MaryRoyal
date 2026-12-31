@@ -1,7 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">MRS Local</string>
-    <string name="title_activity_main">MRS Local</string>
     <string name="package_name">com.maryroyal.school.local</string>
     <string name="custom_url_scheme">com.maryroyal.school.local</string>
 </resources>

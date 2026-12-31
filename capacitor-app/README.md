@@ -24,4 +24,16 @@ Open MRS Local on the phone. Repeat the reverse command after reconnecting USB.
 
 Configure the emulator address with `npm run configure:local -- http://10.0.2.2:3187` and rebuild. To return to USB testing, configure `http://127.0.0.1:3187` and rebuild.
 
-This debug project is for local testing. No production deployment is configured.
+## Build a live-connected test APK
+
+After the web application is deployed, run the following from this folder,
+substituting its HTTPS origin.
+
+```powershell
+npm run build:live -- -AppUrl https://YOUR-APP.vercel.app
+```
+
+The output is `artifacts/MRS-Live-debug.apk`. It uses the Mary Royal name and
+logo and opens the deployed application. Database access stays on the server.
+This is a debug-signed test APK. A store release needs a release build and
+signing. The live app requires an internet connection.
